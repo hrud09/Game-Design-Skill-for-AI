@@ -3,7 +3,7 @@
 > **Working Title:** Keyflow  
 > **Genre:** Real-Time Arcade Typing / Pipe Puzzle  
 > **Platform:** Desktop PC (Web / Steam, Physical Keyboard)  
-> **Aesthetic:** Cozy Stylized Flat-Vector (Greenhouse, Espresso Bar, Aquarium)
+> **Aesthetic:** Dark Industrial UI Shell + Hand-Painted Top-Down Terrain & Cyan Pipe Sprites (Greenhouse, Courtyard, Workshop, Espresso Patio, Reef Boardwalk)
 
 ---
 
@@ -16,8 +16,8 @@
 * **Elemental Tetrad (*The Art of Game Design*):**
   * **Mechanics:** Real-time fluid routing + randomized non-spatial key-to-tile rotation + `Spacebar` flow-boost risk/reward.
   * **Story / Setting:** You are the neighborhood pipe artisan restoring water, steam, and espresso lines across three cozy worlds.
-  * **Aesthetics:** Clean flat-vector pipes (warm terracotta, brass, pastel blue, lush foliage) with tactile ceramic/mechanical-key click audio and gentle water foley.
-  * **Technology:** Desktop PC physical keyboard with < 50ms input response and crisp 2D vector/canvas rendering.
+  * **Aesthetics:** Dark industrial HUD chrome framing a cozy, hand-painted top-down terrain world (`terrain-normalized.png`) with shaded cyan PVC-style pipe sprites (`pipes-normalized.png`) laid in an underground tilled-soil trench, paired with tactile mechanical-key click audio and water foley.
+  * **Technology:** Desktop PC physical keyboard with < 50ms input response and HTML5 Canvas 2D strip-deformed sprite rendering.
 
 ---
 
@@ -87,7 +87,7 @@ Each rotatable grid cell `(row, col)` receives a **unique randomized Key Assignm
 
 ### Flow, Locking & Spill Tolerance Rules
 * **Tile Locking:** The moment water enters a tile (`fillProgress > 0`), that tile **locks**—its keycap badge fades out, and pressing its key plays a dull *thud* without rotating it. This prevents accidental self-sabotage and visually clears the board so the player's eyes track only remaining keys.
-* **Spill Tolerance Meter (Overflow Catch):** Instead of instant-fail on a single mistyped key, each level has a **1.2-second Spill Meter**. When fluid reaches `fillProgress == 1.0` at an open edge, blocker, rusted tile, or unconnected port, it **sprays** (water particles + rising hiss) and drains the Spill Meter. If the player rotates the target tile into alignment *before* the meter hits 0%, the leak seals and the run is saved! If the meter empties, the level fails and the player can hit **`R` (or `Enter`)** for an instant `< 100ms` retry.
+* **Spill Tolerance Meter (Overflow Catch):** Instead of instant-fail on a single mistyped key, each level has a **1.25-second Spill Meter**. When fluid reaches `fillProgress == 1.0` at an open edge, blocker, rusted tile, or unconnected port, it **sprays** (water particles + rising hiss) and drains the Spill Meter. If the player rotates the target tile into alignment *before* the meter hits 0%, the leak seals and the run is saved! If the meter empties, the level fails and the player can hit **`R` (or `Enter`)** for an instant `< 100ms` retry.
 * **Fast-Forward (`Spacebar`):** Holding `Spacebar` multiplies water flow speed by **4.0×** and awards bonus points per tile filled while boosted.
 
 ### Rush Hour Endless Mode (Daily Seeded Input Randomness)
@@ -101,11 +101,12 @@ Each rotatable grid cell `(row, col)` receives a **unique randomized Key Assignm
 Grounded in ***Adams & Dormans’ Internal Economies***, the scoring system creates a clean **risk/reward converter**: players convert *reaction speed* and *keystroke precision* into **Score** and **Stars**, while `Spacebar` acts as a push-your-luck multiplier.
 
 ### Scoring Formula
-$$\text{Total Score} = (\text{Base Clear}) + (\text{Pipe Bonus}) + (\text{Boost Bonus}) + (\text{Efficiency Bonus})$$
+$$\text{Total Score} = (\text{Base Clear}) + (\text{Pipe Bonus}) + (\text{Boost Bonus}) + (\text{Sprout Bonus}) + (\text{Efficiency Bonus})$$
 
 * **Base Clear:** `500` pts for completing the level.
 * **Pipe Bonus:** `50 × (Total Filled Tiles)` — rewards longer, cleverer routes.
 * **Boost Bonus:** `100 × (Tiles Filled while holding Spacebar)` — rewards solving early and slamming `Spacebar` to rush the water home.
+* **Sprout Bonus:** `300 × (Golden Sprouts Collected)` — rewards optional detours (also refills 35% of the Spill Meter).
 * **Efficiency Bonus:** `max(0, (Par Keystrokes - Actual Keystrokes) × 40 + 200)` — rewards clean, accurate typing without mashing keys.
 
 ### Start Thresholds (Countdown Grace Period)
@@ -124,11 +125,15 @@ To keep replayability high without blocking casual players:
 ## 5. Controls, Game Feel ("Juice") & UX
 
 * **Primary Controls:**
-  * `Q–P`, `A–;`, `Z–/`: Rotate corresponding pipe **90° clockwise**.
+  * `A–Z`: Rotate corresponding pipe **90° clockwise**.
+  * `Hold Key`: Hold a **Spring Valve** open until water enters and locks it.
   * `Shift + Key`: Rotate **90° counter-clockwise** (optional power-user shortcut).
-  * `Spacebar` (Hold): **4× Water Flow Boost**.
-  * `Enter`: Instant restart on spill / advance to next level on win.
-* **Tactile Feedback (*Swink’s Game Feel*):**
-  * **Rotation:** 80ms spring-overshoot easing + subtle mechanical keycap *click* + valve *clunk* (synthesized via Web Audio API in prototype).
-  * **Water Tension:** When water is 1 tile away from an unconnected port, the leading water tip pulses amber and emits tiny warning droplets.
-  * **Victory Payoff:** When water hits the End Spout, the greenhouse flower blooms / coffee cup fills with rising steam, accompanied by a warm major-chord chime.
+  * `Spacebar` (Hold): **4× Water Flow Boost** (also skips the Grace Period countdown).
+  * `R` / `Enter`: Instant restart on spill / advance to next level on win.
+  * **Mouse:** Click or click-and-hold on pipes is also supported.
+* **Visual Presentation & Tactile Feedback (*Swink’s Game Feel*):**
+  * **Underground Soil Trench & Flow-Phase Merging:** All pipe tiles sit on **tilled soil** (`tilledSoil`) so the pipe network feels laid underground against each level's surrounding biome terrain. During the `grace` setup phase, a subtle tile scrim, rim border, and board shadow frame keep keycaps legible; as soon as water starts flowing, those darkening overlays and default borders disappear so the soil trench merges cleanly with the surrounding environment.
+  * **Internal-Flow Pipe Swelling:** Rather than drawing a flat water line on top of the pipe exterior, water flows *inside* the opaque pipes and is made visible externally through a **strip-deformed swelling animation**—a traveling pressure bulge (`+28%` peak) moves along the wavefront, followed by a pressurized steady-state expansion (`+12%–13%`) with a continuous traveling hydrodynamic ripple (faster under `Spacebar` boost or Pressure Boosters, slower through Cooling Coils).
+  * **Pressurized Sheen, Fluid Tint & Tremor:** Swollen pipe segments display a moving bright specular highlight and a subtle fluid-colored pressurized tint + outer glow (keeping multi-fluid puzzles like Espresso/Milk/Latte and Freshwater/Saltwater readable), plus a subtle high-frequency tremor during `Spacebar` boost or active leaks.
+  * **Rotation:** Smooth angle interpolation + subtle mechanical keycap *click* + valve *clunk* (synthesized via Web Audio API in prototype).
+  * **Victory Payoff:** When water hits the End Spout, the planter/spout blooms with golden particles accompanied by a warm major-chord chime.
