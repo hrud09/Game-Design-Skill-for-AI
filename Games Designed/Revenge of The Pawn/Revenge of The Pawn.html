@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pawn to Empire</title>
+<title>Revenge of The Pawn</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 25% 35%,#29243e,transparent 65%),#12111d;color:#faf5eb;font:15px system-ui;min-height:100vh}
 main{max-width:990px;margin:auto;padding:20px;--gold:#ffd277}
@@ -53,12 +53,19 @@ footer{flex-wrap:wrap}#veil{position:absolute;inset:0;background:#171326dc;displ
 dialog{background:#242137;color:#fff4e7;border:1px solid #88779f;border-radius:16px;width:min(380px,92vw);padding:22px;line-height:1.5}
 dialog::backdrop{background:#100b215e}
 #trade{background:#913347}
-</style>
+.guarded:before{content:attr(data-guards)}
+.piece[data-mark]:before{content:attr(data-mark);position:absolute;bottom:4%;left:5%;background:var(--badge);color:#19162b;font:bold 2.4cqw/3.5cqw system-ui;width:3.5cqw;text-align:center;border-radius:50%;border:1px solid #241e35;z-index:2}
+#groups{margin-top:12px;font-size:14px}
+#groups .line{background:#282339;padding:6px 10px;margin-top:4px;border-radius:7px;border-left:4px solid var(--badge)}
+#groups strong{color:var(--badge)}
+#groups small{display:block;margin-top:4px}
+@media(max-width:520px){header{flex-wrap:wrap}header h1{font-size:22px}header .line{margin-left:auto}}</style>
 <dialog id="warning" aria-labelledby="warningTitle"><h2 id="warningTitle">Immediate retaliation</h2><p id="cost"></p><div class="line"><button autofocus id="cancel">Cancel</button><button id="trade">Sacrifice</button></div></dialog>
 <main>
-<header><h1>Pawn <i>to</i> Empire</h1><div class="line"><span id="clock">0:00</span><button id="pause">Pause</button><button id="reset">Restart</button></div></header>
+<header><h1>Revenge <i>of</i> The Pawn</h1><div class="line"><span id="clock">0:00</span><button id="pause">Pause</button><button id="reset">Restart</button></div></header>
 <section><div>
 <div id="board"><div id="veil" hidden></div></div>
+<div id="groups" hidden></div>
 <div id="status"></div>
 <div id="hint" aria-live="polite"></div>
 <footer><span id="wave"></span><span id="stats"></span><button id="recall">Recall pawn</button></footer>
@@ -82,7 +89,67 @@ function add(x,y,enemy=false,knight=false){
  el.innerHTML='<svg viewBox="0 0 80 80" stroke-linejoin="round" stroke-width="3.2" stroke="#201b31" fill="'+(enemy?'#39334f':'#fff6df')+'">'+(knight?horse:pawn)+'<path d="M23 66H56" stroke="'+(enemy?'#86799b':'#d6aa62')+'" stroke-linecap="round"/></svg>';
  board.append(el);units.push(p);return p
 }
-function remove(p){units.splice(units.indexOf(p),1);p.el.remove()}
+const patterns=[
+ {name:'Pair',rows:[[0],[1]],bonus:3},
+ {name:'Spearhead',rows:[[0],[-1,1]],bonus:8},
+ {name:'Fork',rows:[[-1,1],[0]],bonus:8}
+];
+const groups=[],colors=['#71edce','#ffc176','#bcb3ff','#fc9dca'];
+let upcoming=Infinity,serial=0,spawnDebt=0,clears=0,bonusGold=0,result='',resultUntil=0;
+function planned(){return patterns[serial%patterns.length]}
+function reserved(){return groups.flatMap(g=>g.pending.flat())}
+function formationTick(){
+ // Reserve both rows up front. A blocked entry waits for the next march.
+ const size=planned().rows.flat().length;
+ if(time>=upcoming&&groups.length<colors.length&&!reserved().length&&
+    units.filter(p=>p.enemy).length+size<=(dense?20:12)){
+   const pattern=planned(),sign=pick([-1,1]);
+   const lanes=files.map(x=>pattern.rows.map(row=>row.map(dx=>x+sign*dx)))
+     .filter(rows=>rows.flat().every(x=>x>=0&&x<8&&!at(x,0)));
+   if(lanes.length){
+     const color=colors.find(c=>!groups.some(g=>g.color===c));
+     groups.push({...pattern,color,id:++serial,pending:pick(lanes),size,taken:0,double:true});
+     spawnDebt+=size;
+     upcoming=time+(serial===1?21:serial<4?15:12);
+   }
+ }
+ for(const g of groups){
+   const row=g.pending[0];
+   if(!row||row.some(x=>at(x,0)))continue;
+   for(const x of row){
+     const p=add(x,0,true);
+     p.group=g;p.el.dataset.mark=g.id;p.el.style.setProperty('--badge',g.color)
+   }
+   g.pending.shift()
+ }
+}
+function remove(p,captured=false){
+ units.splice(units.indexOf(p),1);p.el.remove();
+ const g=p.group;
+ if(!g||g.failed)return;
+ if(captured){
+   g.taken++;
+   if(p.y>=4)g.double=false;
+   if(g.taken<g.size)return;
+   const reward=g.bonus*(g.double?2:1);
+   clears++;bonusGold+=reward;earn(reward,p.x,p.y===0?1:p.y-1);
+   result=g.name+' #'+g.id+' cleared · +'+reward+' gold'+(g.double?' (double!)':'');
+ }else{
+   g.failed=true;
+   for(const u of units)if(u.group===g)delete u.el.dataset.mark;
+   result=g.name+' #'+g.id+' escaped · Bonus lost';
+ }
+ resultUntil=time+3;
+ groups.splice(groups.indexOf(g),1)
+}
+function showGroups(){
+ $('groups').hidden=opening;
+ if(opening)return;
+ const rows=groups.map(g=>'<div class="line" style="--badge:'+g.color+'"><strong>#'+g.id+' '+g.name+'</strong><span>'+g.taken+'/'+g.size+' taken</span><b>+'+g.bonus*(g.double?2:1)+' G'+(g.double?' (2×)':'')+'</b></div>').join('');
+ const incoming=groups.find(g=>g.pending.length);
+ const preview=incoming?incoming.name+' rear guard → '+incoming.pending[0].map(x=>'abcdefgh'[x]+'8').join(', '):'Next · '+planned().name+' '+(time<upcoming?Math.ceil(upcoming-time)+'s':'waiting for space');
+ $('groups').innerHTML=rows+'<small>'+preview+' · '+clears+' cleared · +'+bonusGold+' G</small>'+(time<resultUntil?'<b>'+result+'</b>':'')
+}
 function home(x){return [6,7].flatMap(y=>[x,...files].map(a=>[a,y])).find(([a,b])=>!at(a,b))}
 function defenders(q){
  if(opening||!q?.enemy||q.y>=4)return [];
@@ -136,7 +203,7 @@ function earn(n,x,y){
 function recall(p){let h=home(p.x);if(!h){const enemy=units.find(q=>q.enemy&&q.y>=6);if(enemy){remove(enemy);h=home(p.x)}}if(h){[p.x,p.y]=h;p.ready=time+.5}}
 function move(p,x,y){
  const q=at(x,y),[defender]=defenders(q);
- if(q){remove(q);kills++;earn(value*(!opening&&y<4?3:1),x,y)}
+ if(q){remove(q,true);kills++;earn(value*(!opening&&y<4?3:1),x,y)}
  p.x=x;p.y=y;p.ready=time+.5;p.next=time+speed;
  if(defender){
    captureFriendly(defender,p);
@@ -151,9 +218,9 @@ function move(p,x,y){
  trips++;earn(15,x,y);recall(p);say('Promotion! +15 gold. Your pawn returns to base.');
  if(opening){
    opening=false;board.classList.add('danger');pauseGame(false,true);
-   nextWave=time+6;nextSpawn=time+2;
+   nextWave=time+6;nextSpawn=time+2;upcoming=nextWave;
    const side=x<4?1:-1;
-   for(const [a,b] of [[x+side,5],[x+2*side,4],[x+side,3],[x,2],[1,1],[6,3],[2,3],[5,0],[7,1],[0,2],[3,0]])
+   for(const [a,b] of [[x+side,5],[x+2*side,4],[x+side,3],[x,2],[1,1],[6,3],[2,3]])
      if(!at(a,b))add(a,b,true)
  }
  }
@@ -189,6 +256,7 @@ offers.forEach(([icon,name,desc,cost,buy],i)=>{
  btn.onclick=()=>{if(btn.disabled)return;gold-=cost();buy();say(name+' unlocked');draw()};$('shop').append(btn)
 });
 function draw(){
+ showGroups();
  threats();
  const attacks=units.filter(u=>u.attack);
  board.querySelectorAll('.arrow,.link').forEach(el=>el.remove());
@@ -223,7 +291,7 @@ function draw(){
  if(hit)hits++;if(step)steps++;
  t.className='tile'+((x+y)%2?' dark':'')+(q===selected?' sel':hit?' hit':step?' step':'');
  const guards=defenders(q);
- if(guards.length)t.classList.add('guarded');
+ if(guards.length){t.classList.add('guarded');t.dataset.guards=guards.length}
  t.title=guards.length?'Protected by '+guards.map(square).join(' and ')+'. Instant retaliation.':'';
  const threat=attacks.find(e=>e.attack.target===q);
  if(threat){
@@ -256,11 +324,14 @@ function tick(dt){
  for(const p of units.filter(p=>p.enemy).sort((a,b)=>b.y-a.y)){
  if(p.attack||p.rest>time)continue;
  if(p.y===7)remove(p);else if(!at(p.x,p.y+1))p.y++
- }}
+ }
+ formationTick()
+ }
  if(!opening&&time>=nextSpawn){
  nextSpawn+=dense?1:2;
  const free=files.filter(x=>!at(x,0)),near=free.filter(x=>pawns().some(p=>!p.back&&Math.abs(p.x-x)===1));
- if(free.length&&units.filter(p=>p.enemy).length<(dense?20:12))add(pick(near.length&&Math.random()<.7?near:free),0,true)
+ if(spawnDebt)spawnDebt--;
+ else if(free.length&&!reserved().length&&units.filter(p=>p.enemy).length<(dense?20:12))add(pick(near.length&&Math.random()<.7?near:free),0,true)
  }
  for(const p of pawns().filter(p=>p.auto&&!p.back&&p.next<=time&&p.ready<=time)){
  if(!advance&&p.y<=4){recall(p);p.next=time+speed;continue}
@@ -272,7 +343,7 @@ function tick(dt){
 }
 function pauseGame(summary=false,intro=false){
  paused=!paused;$('pause').textContent=paused?'Resume':'Pause';$('veil').hidden=!paused;
- $('veil').innerHTML=intro?'<h2>Enemy territory unlocked</h2><p>Rose squares pay triple gold. Red arrows give you 3 seconds to escape.</p><p><b>Blue shields mean instant retaliation.</b> Follow the blue line to take out the defender first, or sacrifice your piece for gold.</p>':summary?'<h2>Five minutes played</h2><p>'+kills+' captures · '+trips+' promotions · '+losses+' losses<br>'+friends().length+' pieces · '+gold+' gold</p>':'<h2>Paused</h2>';
+ $('veil').innerHTML=intro?'<h2>Enemy territory unlocked</h2><p>Rose squares pay triple gold. Red arrows give you 3 seconds to escape.</p><p><b>Blue shields mean instant retaliation.</b> Follow the line to find the defender.</p><p>Capture every pawn with the same number before one escapes. Take them all on rose squares for double the bonus.</p>':summary?'<h2>Five minutes played</h2><p>'+kills+' captures · '+trips+' promotions · '+losses+' losses<br>'+clears+' formations cleared · +'+bonusGold+' bonus gold<br>'+friends().length+' pieces · '+gold+' gold</p>':'<h2>Paused</h2>';
  if(paused){const b=document.createElement('button');b.textContent='Continue';b.onclick=()=>pauseGame();$('veil').append(b)}draw()
 }
 $('policy').onclick=()=>{advance=!advance;draw()};
@@ -281,4 +352,6 @@ $('recall').onclick=()=>{recall(selected);draw()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)pauseGame()});
 draw();let last=performance.now();setInterval(()=>{let now=performance.now();tick(Math.min(.3,(now-last)/1000));last=now},100)
 </script></html>
+
+
 
