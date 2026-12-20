@@ -1,0 +1,23 @@
+# Game Design Workspace Rules
+
+Whenever the user asks to **design a new game**, **brainstorm a concept**, **analyze or critique a game/GDD**, **design mechanics or an economy**, or **improve game feel/UX**:
+
+1. **Always activate the `game-design` skill first** by reading `.agents/skills/game-design/SKILL.md`.
+2. **Load the relevant reference file(s)** from `.agents/skills/game-design/references/` before answering:
+   - `01-core-foundations-and-lenses.md` — Concepting, Elemental Tetrad, Schell's Lenses, Meaningful Play, 3 Cs, Level Beats.
+   - `02-systems-mechanics-and-economy.md` — Feedback loops, Sources/Drains/Converters/Traders, balance, randomness.
+   - `03-player-experience-fun-and-feel.md` — Theory of Fun, Game Feel ("juice"), emotion triggers, intrinsic motivation.
+   - `04-usability-and-architecture.md` — Affordances, signifiers, mental models, game programming patterns.
+3. **Ground every recommendation in named frameworks** from those references, and end with 2–3 concrete next steps or playtest questions.
+
+## Short Commands
+
+Recognize and immediately execute these short commands (whether prefixed with `/` or written as `command:`):
+
+| Command | Trigger / Intent | Workflow |
+| :--- | :--- | :--- |
+| `/design-game <idea>` or `design: <idea>` | Design a new game concept or pitch | Follow `.agents/skills/design-game/SKILL.md` (Essential Experience, Elemental Tetrad, Core Loop, Fun Hook). |
+| `/analyze-game <game or GDD>` or `analyze: <game or GDD>` | Analyze or critique an existing game or GDD | Follow `.agents/skills/analyze-game/SKILL.md` (5-Lens Critique: Meaningful Play, Flow & Pacing, Economy & Balance, Game Feel & UX, Scope & Architecture). |
+| `/design-economy <system>` or `economy: <system>` | Design or balance a game's systems/economy | Follow `.agents/skills/design-economy/SKILL.md` (Resources, Sources/Drains/Converters/Traders, Feedback Loops, Balance checks). |
+| `/game-feel <mechanic>` or `feel: <mechanic>` | Audit or improve game feel ("juice") & UX | Follow `.agents/skills/game-feel/SKILL.md` (Juice, responsiveness, emotion triggers, affordances & signifiers). |
+| `/level-design <level>` or `level: <level>` | Design or critique a level & pacing | Follow `.agents/skills/level-design/SKILL.md` (Level beats, Flow channel, sightlines, affordances & signifiers). |
