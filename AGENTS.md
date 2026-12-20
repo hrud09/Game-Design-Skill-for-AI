@@ -17,9 +17,10 @@ Recognize and immediately execute these short commands (whether prefixed with `/
 | Command | Trigger / Intent | Workflow |
 | :--- | :--- | :--- |
 | `/design-game <idea>` or `design: <idea>` | Design a new game concept or pitch | Follow `.agents/skills/design-game/SKILL.md` (Essential Experience, Elemental Tetrad, Core Loop, Fun Hook). |
-| `/analyze-game <game or GDD>` or `analyze: <game or GDD>` | Analyze or critique an existing game or GDD | Follow `.agents/skills/analyze-game/SKILL.md` (5-Lens Critique: Meaningful Play, Flow & Pacing, Economy & Balance, Game Feel & UX, Scope & Architecture). |
+| `/analyze-game <game or GDD>` or `analyze:` / `analyse:` | Analyze or deconstruct any published game (Play Store, Steam, Epic, etc.) or GDD | Follow `.agents/skills/analyze-game/SKILL.md` (Core/Meta Loop Breakdown, 5-Lens Critique, Actionable Takeaways). |
 | `/design-economy <system>` or `economy: <system>` | Design or balance a game's systems/economy | Follow `.agents/skills/design-economy/SKILL.md` (Resources, Sources/Drains/Converters/Traders, Feedback Loops, Balance checks). |
 | `/game-feel <mechanic>` or `feel: <mechanic>` | Audit or improve game feel ("juice") & UX | Follow `.agents/skills/game-feel/SKILL.md` (Juice, responsiveness, emotion triggers, affordances & signifiers). |
 | `/level-design <level>` or `level: <level>` | Design or critique a level & pacing | Follow `.agents/skills/level-design/SKILL.md` (Level beats, Flow channel, sightlines, affordances & signifiers). |
 | `/sprite-prompt <subject>` or `sprite: <subject>` | Generate a ChatGPT prompt for a sprite sheet | Follow `.agents/skills/sprite-prompt/SKILL.md` (Grid layout, frame-by-frame poses, style, palette, negative constraints). |
 | `/concept-art <screen/state>` or `concept: <screen/state>` | Generate a ChatGPT prompt for concept art of any screen/state | Follow `.agents/skills/concept-art/SKILL.md` (Composition, mood, camera, HUD/signifiers, style, negative constraints). |
+| `/asset-ideas [optional constraints]` or `assets: [optional constraints]` | Generate core gameplay ideas strictly from attached asset reference images | Follow `.agents/skills/asset-ideas/SKILL.md` (Visual Asset Inventory, Asset-to-Mechanic Mapping, 3 Core Gameplay Ideas, Core Loops, Fun/Feel Hooks). |
