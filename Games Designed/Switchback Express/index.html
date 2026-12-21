@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Switchback Express — Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- TOP HUD -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <div class="brand">
+          <span class="brand-icon">🚂</span>
+          <div>
+            <h1>SWITCHBACK EXPRESS</h1>
+            <span id="island-badge" class="badge">ISLAND 1 / 6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="quota-box">
+          <div class="quota-header">
+            <span class="label">CARGO SCORE</span>
+            <span id="score-readout" class="score-val">0 <span class="quota-sep">/ 300</span></span>
+          </div>
+          <div class="quota-bar-bg">
+            <div id="quota-bar-fill" class="quota-bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="mult-pill" id="mult-pill" title="Current Run Multiplier">
+          <span class="mult-label">MULT</span>
+          <span id="mult-val">×1.0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill actions-pill" title="Remaining Tile Actions (unused = +25 pts each)">
+          <span class="stat-icon">🔧</span>
+          <div>
+            <div class="stat-label">ACTIONS</div>
+            <div id="actions-val" class="stat-num">6</div>
+          </div>
+        </div>
+        <div class="stat-pill tickets-pill" title="Gold Tickets (spend at Depot Shop)">
+          <span class="stat-icon">🎫</span>
+          <div>
+            <div class="stat-label">TICKETS</div>
+            <div id="tickets-val" class="stat-num">0</div>
+          </div>
+        </div>
+        <button id="btn-speed" class="icon-btn" title="Toggle Simulation Speed">1×</button>
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊</button>
+        <button id="btn-help" class="icon-btn" title="How to Play">?</button>
+      </div>
+    </header>
+
+    <!-- MAIN STAGE -->
+    <main id="stage">
+      <div id="board-wrap">
+        <div id="status-bar">
+          <span id="status-text">Click any track tile to rotate (1 Action) · Select a Hand tile to place/swap · Hit LAUNCH!</span>
+        </div>
+        <div id="canvas-container">
+          <canvas id="game-canvas" width="560" height="560"></canvas>
+        </div>
+        <div id="chain-bar">
+          <span class="chain-label">TRAIN CHAIN:</span>
+          <div id="chain-display" class="chain-slots">
+            <span class="chain-empty">Locomotive ready</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDE / DOCK PANEL -->
+      <aside id="side-panel">
+        <!-- 3-TILE HAND -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2>TILE HAND</h2>
+            <span class="hint">Click to select · Click board to place</span>
+          </div>
+          <div id="hand-slots" class="hand-slots"></div>
+        </section>
+
+        <!-- ACTIVE SKILL CARDS -->
+        <section class="panel-card cards-panel">
+          <div class="panel-header">
+            <h2>SKILL CARDS <span id="card-count">(0/5)</span></h2>
+            <span class="hint">Synergies fire on Launch</span>
+          </div>
+          <div id="active-cards" class="active-cards"></div>
+        </section>
+
+        <!-- SCORING CHEAT SHEET -->
+        <section class="panel-card legend-card">
+          <div class="legend-grid">
+            <span><strong>Car:</strong> +20</span>
+            <span><strong>Match:</strong> ×2 / ×3</span>
+            <span><strong>3-in-Row:</strong> +100★</span>
+            <span><strong>Unused Act:</strong> +25</span>
+          </div>
+        </section>
+
+        <!-- CONTROLS -->
+        <section class="controls-panel">
+          <div class="secondary-controls">
+            <button id="btn-undo" class="btn btn-secondary" disabled>↩ Undo</button>
+            <button id="btn-emergency" class="btn btn-warning hidden" title="Free rotate when locomotive has 0 valid moves">⚡ Free Rotate</button>
+            <button id="btn-reset" class="btn btn-ghost">↻ New Run</button>
+          </div>
+          <button id="btn-launch" class="btn btn-launch">
+            <span>🚂 LAUNCH TRAIN</span>
+          </button>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- TALLY MODAL -->
+  <div id="modal-tally" class="modal hidden">
+    <div class="modal-card">
+      <div id="tally-banner" class="modal-banner success">ISLAND CLEARED!</div>
+      <div class="tally-rows" id="tally-rows"></div>
+      <div class="modal-actions">
+        <button id="btn-tally-next" class="btn btn-launch">Continue to Depot Shop →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPOT SHOP & DRAFT MODAL -->
+  <div id="modal-shop" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="shop-header">
+        <div>
+          <h2>DEPOT SHOP &amp; CARD DRAFT</h2>
+          <p class="shop-sub">Draft 1 free Skill Card, then spend Gold Tickets to tune your build.</p>
+        </div>
+        <div class="stat-pill tickets-pill">
+          <span class="stat-icon">🎫</span>
+          <div>
+            <div class="stat-label">TICKETS</div>
+            <div id="shop-tickets-val" class="stat-num">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shop-section">
+        <div class="shop-section-head">
+          <h3>1-OF-3 SKILL CARD DRAFT <span id="draft-status" class="badge">PICK 1 FREE</span></h3>
+          <button id="btn-reroll" class="btn btn-secondary btn-sm">🎲 Reroll Draft (2 🎫)</button>
+        </div>
+        <div id="draft-cards" class="draft-grid"></div>
+      </div>
+
+      <div class="shop-section">
+        <h3>DEPOT SERVICES &amp; YOUR CARDS <span class="hint">(Click your card to Upgrade 4🎫 or Sell +2🎫)</span></h3>
+        <div class="shop-services">
+          <button id="btn-buy-action" class="btn btn-secondary btn-sm">🔧 +1 Tile Action Next Island (2 🎫)</button>
+          <span id="extra-actions-badge" class="badge hidden">+0 Extra Actions Queued</span>
+        </div>
+        <div id="shop-owned-cards" class="owned-cards-row"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-next-island" class="btn btn-launch">Depart for Next Island →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div id="modal-help" class="modal hidden">
+    <div class="modal-card">
+      <h2>HOW TO PLAY</h2>
+      <ul class="help-list">
+        <li><strong>Plan:</strong> Spend <strong>Tile Actions (6 base)</strong> to click-rotate tracks on the 5×5 island or place/swap tiles from your 3-tile Hand.</li>
+        <li><strong>Launch:</strong> Hit <strong>LAUNCH</strong> to run your locomotive deterministically along the rails.</li>
+        <li><strong>Couple &amp; Cash-In:</strong> Every car coupled gives <strong>+20 pts</strong>. Matching consecutive colors multiplies chain points (<code>×2</code>, <code>×3</code>, <code>×4</code>). Coupling <strong>3 consecutive matching cars</strong> triggers a <strong>3-of-a-Kind Cash-In (+100 pts)</strong> and clears them!</li>
+        <li><strong>Car Silhouettes:</strong> <strong>Open Hoppers</strong> have visible cargo; <strong>Ribbed Boxcars</strong> have striped roofs (key for <em>Boxcar Freight</em>).</li>
+        <li><strong>Economy:</strong> Unused Tile Actions convert to <strong>+25 pts</strong> each at Launch. Beat the Island Quota to earn <strong>+3 Tickets</strong> plus <strong>+1 Ticket per 100 surplus pts</strong> (max +5).</li>
+        <li><strong>Shortcuts:</strong> <code>Space</code> Launch · <code>Z</code> Undo · <code>1–3</code> Select Hand Tile.</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="btn-help-close" class="btn btn-launch">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END RUN MODAL -->
+  <div id="modal-end" class="modal hidden">
+    <div class="modal-card">
+      <div id="end-banner" class="modal-banner">RUN COMPLETE</div>
+      <p id="end-summary" class="end-summary"></p>
+      <div class="modal-actions">
+        <button id="btn-end-restart" class="btn btn-launch">🚂 Start New Run</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
