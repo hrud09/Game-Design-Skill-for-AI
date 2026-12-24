@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "design-board-web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "design-board-app"], "port": 1420 }
+  ]
+}
