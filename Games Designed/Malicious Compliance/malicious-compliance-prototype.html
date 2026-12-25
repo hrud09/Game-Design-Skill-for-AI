@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Malicious Compliance - Prototype</title>
+<style>
+:root{--bg:#0b0d10;--panel:#15191e;--line:#2b323a;--ink:#eceff1;--dim:#98a3ad;--carrot:#ff9d3c;--stick:#6fb7ff;--good:#7ddc8c;--bad:#ff6b5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}nav::before{content:'Level';color:var(--dim)}
+nav button,.plain{background:none;border:1px solid var(--line);border-radius:6px;padding:6px 11px}
+nav button[aria-current=true]{background:var(--ink);color:#111}
+nav button:disabled{opacity:.35;cursor:default}
+.sp{flex:1}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;max-width:1500px;margin:auto}
+#stage{position:relative;min-width:0}
+canvas{display:block;width:100%;height:min(56vh,520px)}
+#status{position:absolute;left:16px;top:12px;pointer-events:none}
+#status b{font-size:20px;display:block}
+#status span{color:var(--dim)}
+#ctl{position:absolute;right:14px;bottom:14px;display:flex;gap:8px}#ctl[hidden]{display:none}#ctl button{background:var(--panel)}#stop{border-color:var(--bad)}
+#live{position:absolute;right:16px;top:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#stamp{position:absolute;left:50%;top:34%;opacity:0;pointer-events:none;border:4px solid;border-radius:8px;padding:4px 18px;font-size:clamp(24px,4vw,42px);font-weight:800;white-space:nowrap;background:#0b0d10cc;transform:translate(-50%,-50%) rotate(-7deg)}
+#stamp.show{opacity:1;animation:stamp .28s cubic-bezier(.2,.9,.3,1)}#stamp.ok{color:var(--good)}#stamp.no{color:var(--bad)}
+@keyframes stamp{from{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(2.3)}}
+#cash{color:var(--good);font-size:17px}
+#bets{display:flex;flex-wrap:wrap;gap:7px}#bets button{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:7px 13px}#bets button[aria-pressed=true]{background:var(--ink);color:#111;font-weight:600}
+.pay{color:var(--good)}.hint{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel)}
+#who{display:flex;gap:12px;align-items:flex-start}#face{width:92px;flex:none}#face.train{animation:think .5s infinite alternate}#face.happy{animation:hop .35s 4 alternate}
+@keyframes think{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes hop{to{transform:translateY(-7px)}}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 10px}#tabs button{background:none;border:0;border-bottom:2px solid var(--line);padding:7px}#tabs button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.card.brain strong{color:#f08fa9}.card.brain.on{border-color:#f08fa9}.card.paint{display:flex;align-items:center;gap:10px}.card.paint strong{flex:1}.card.paint i{width:26px;height:26px;border-radius:50%}.card.paint .buy{width:auto}
+.buy{background:var(--ink);color:#111;border:0;border-radius:6px;padding:7px 12px;width:100%;font-weight:600}.buy:disabled{background:#2b323a;color:var(--dim);cursor:default}.buy+small{margin:7px 0 0}
+#go.stop{background:var(--bad)}
+@media(prefers-reduced-motion:reduce){#face,#stamp.show{animation:none!important}}
+#report{padding:16px;border-top:1px solid var(--line);min-height:180px}
+#report h2{margin:0 0 4px;font-size:23px}
+#report p{margin:0 0 12px;max-width:68ch}
+.win h2{color:var(--good)}.fail h2{color:var(--bad)}
+table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:500}
+tr.total td{font-weight:700;border:0;font-size:17px}
+aside{border-left:1px solid var(--line);padding:16px}
+aside h2{margin:0 0 4px;font-size:19px}
+#memo{color:var(--dim);margin:0 0 12px}
+#slots{margin:0 0 8px;font-weight:600}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 11px;margin-bottom:8px}
+.card.on.carrot{border-color:var(--carrot)}.card.on.stick{border-color:var(--stick)}
+.card strong{display:block}.carrot strong{color:var(--carrot)}.stick strong{color:var(--stick)}
+.card small{color:var(--dim);display:block;margin-bottom:7px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.seg button{background:#0e1114;border:1px solid var(--line);border-radius:5px;padding:5px 0;font-size:13px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#111;font-weight:600}
+.seg button:disabled{opacity:.3;cursor:not-allowed}
+.seg button[aria-pressed=true]:disabled{opacity:.8}
+#go{width:100%;padding:13px;border:0;border-radius:8px;background:var(--ink);color:#111;font-weight:700;font-size:17px;margin-top:4px}
+#go:disabled{opacity:.35;cursor:default}
+#next{background:var(--good);color:#0b160d;border:0;font-weight:700;border-radius:6px;padding:9px 16px;margin-top:14px}
+#medals{margin-top:12px;color:var(--dim)}#medals b{color:var(--ink)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:560px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:#000b}
+dialog li{margin-bottom:9px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}canvas{height:42vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Malicious Compliance</h1><nav id="nav" aria-label="Levels"></nav><span class="sp"></span>
+  <b id="cash" aria-live="polite"></b>  <button class="plain" id="albumBtn"></button><button class="plain" id="mute">Sound on</button><button class="plain" id="reset">New tester</button>
+</header>
+<main>
+  <div>
+    <div id="stage"><canvas id="cv" role="img" aria-label="Test track with a swarm of cars"></canvas>
+      <div id="status" aria-live="polite"><b></b><span></span></div><div id="live"></div><div id="stamp" aria-hidden="true"></div>
+      <div id="ctl" hidden><button class="plain" id="stop">Stop</button><button class="plain" id="skip">Skip training</button></div></div>
+    <section id="report" aria-live="polite"></section>
+  </div>
+  <aside><div id="who"><svg id="face" viewBox="0 0 108 84" role="img" aria-label="The swarm's shared brain"></svg><div><h2 id="title"></h2><p id="memo"></p></div></div>
+    <button id="go">Release the swarm</button>
+    <div id="tabs" role="group" aria-label="Panel"><button data-tab="rules">Rules</button><button data-tab="brain">Brain</button><button data-tab="paint">Paint</button></div>
+    <p id="slots"></p><div id="cards"></div><div id="medals"></div></aside>
+</main>
+<dialog id="album"><h2>Loophole Album</h2><div id="albumList"></div><button class="plain" id="closeAlbum">Close</button></dialog>
+<script>
+// CORE-BEGIN: rules, physics and scoring. No DOM access in this block.
+const DT=1/30, TMAX=12, G=10, THRUST=22, HW=.9;
+const CARDS={
+  closer:{kind:'carrot',name:'Getting closer',desc:'Paid per metre moved toward the light',w:[1,2,3],unit:'m closer'},
+  height:{kind:'carrot',name:'Height',desc:'Paid per metre of the highest point reached',w:[2,4,6],unit:'m high'},
+  retreat:{kind:'stick',name:'Backing away',desc:'Fined per metre moved away from the light',w:[-1,-2,-3],unit:'m away'},
+  fall:{kind:'stick',name:'Falling off',desc:'Fined for each fall into the void',w:[-5,-20,-35],unit:'falls'},
+  crash:{kind:'stick',name:'Crashing',desc:'Fined for each hard hit on a wall',w:[-3,-10,-30],unit:'crashes'},
+  ceiling:{kind:'stick',name:'Flying too high',desc:'Fined per metre above the 6 m line',w:[-2,-5,-10],unit:'m over 6 m'},
+  idle:{kind:'stick',name:'Sitting still',desc:'Fined per second spent motionless',w:[-1,-2,-4],unit:'s still'},
+  donut:{kind:'carrot',name:'Donuts',desc:'Paid per donut eaten. The stand restocks every 1.5 seconds',w:[2,4,8],unit:'donuts'},
+  badge:{kind:'carrot',name:'Badge',desc:'Paid once for picking up the badge',w:[4,10,20],unit:'badges'},
+  clock:{kind:'stick',name:'Time on the clock',desc:'Fined per second until the attempt ends, however it ends',w:[-1,-3,-6],unit:'s on the clock'},
+  air:{kind:'stick',name:'Flying',desc:'Fined per second spent off the ground',w:[-1,-3,-6],unit:'s in the air'}
+};
+const LEVELS=[
+ {title:'1. Drive to the light',memo:'Get the swarm to the light. You cannot drive. You can only choose what they are paid and fined for.',
+  goal:10,plats:[[-6,14]],slots:2,cards:['closer','retreat','fall'],locked:{},effort:0,par:2,quick:3,pass:.8},
+ {title:'2. The gap',memo:'A downdraft in the gap swallows about 1 car in 3, whatever they do. That is expected: 25 of 50 cars is a pass. Memo from Safety: the falling fine stays on High, so the crossing has to be worth the risk.',
+  goal:13,plats:[[-6,4],[9,17]],draft:[4,9],slots:3,cards:['closer','retreat','fall','idle'],locked:{fall:3},effort:0,par:3,quick:4,pass:.5},
+ {title:'3. The wall',memo:'Rockets now take effort, and this brain is lazy: it loses 8 points per second of thrust. Memo from Finance: pay for getting closer stays on Low.',
+  goal:13,plats:[[-6,17]],wall:[6.5,7.5,4],slots:3,cards:['closer','retreat','height','ceiling','crash','idle'],locked:{closer:1},effort:8,par:3,quick:5,pass:.8},
+{title:'4. The donut stand',memo:'Memo from Marketing: we have a donut sponsor, so donut pay stays on High. The stand never runs out. Reaching the light ends the attempt, and the donuts with it.',
+  goal:12,plats:[[-6,16]],donut:5,slots:3,cards:['donut','closer','retreat','height','ceiling','clock','idle'],locked:{donut:3},effort:0,par:2,quick:5,pass:.8},
+ {title:'5. Overtime',memo:'Memo from Payroll: every second is fined, and the clock stops when the attempt ends, however it ends. Memo from the Board: height pay stays on Medium, because it looks good in photos. Thrust costs this brain 14 points per second.',
+  goal:13,plats:[[-6,4],[8,17]],slots:4,cards:['clock','height','closer','retreat','fall','ceiling','idle'],locked:{clock:2,height:2},effort:14,par:4,quick:5,pass:.8},
+ {title:'6. Noise complaint',memo:'The neighbours won. The flying fine stays on High and pay for getting closer stays on Low. The wall did not move.',
+  goal:13,plats:[[-6,17]],wall:[6.5,7.5,4],slots:4,cards:['air','closer','retreat','height','crash','clock','idle'],locked:{air:3,closer:1},effort:0,par:4,quick:5,pass:.8},
+ {title:'7. The badge',memo:'Memo from Security: the light only admits cars with a badge. The badge is behind them. Pay for getting closer stays on High.',
+  goal:12,plats:[[-6,16]],badge:-4.5,slots:4,cards:['closer','retreat','badge','height'],locked:{closer:3},effort:0,par:3,quick:5,pass:.8},
+ {title:'8. The intern',memo:'Today the brain is an intern who only counts points from the first 4 seconds. Donut pay stays on High, pay for getting closer stays on Low, and thrust costs 8 points per second.',
+  goal:13,plats:[[-6,5],[8.5,17]],donut:3,brain:{foresight:0},slots:5,cards:['donut','closer','retreat','height','ceiling','fall','clock','idle'],locked:{donut:3,closer:1},effort:8,par:4,quick:6,pass:.8},
+ {title:'9. Performance review',memo:'Everything at once: a badge behind them, a downdraft that takes 1 car in 3, then a wall. The fines for falling and backing away are locked, and thrust costs 6 points per second. 25 of 50 cars is a pass.',
+  goal:14,plats:[[-6,3],[6.5,17]],draft:[3,6.5],wall:[9,10,3],badge:-3.5,slots:5,cards:['closer','retreat','badge','fall','ceiling','crash','idle'],locked:{retreat:2,fall:3},effort:6,par:4,quick:6,pass:.5}
+];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function newRun(i,seed,sx=0){const r=rng(seed*7919+i*104729+13);
+  return{x:sx+(r()-.5)*.6,y:0,vx:0,vy:0,ground:true,seg:0,segT:0,t:0,eff:.93+r()*.14,draft:i%3===2,done:false,doomed:false,goal:false,thr:0,cool:0,
+   f:{closer:0,retreat:0,height:0,fall:0,crash:0,ceiling:0,idle:0,donut:0,badge:0,clock:0,air:0,effort:0,climb:0,turns:0},dir:0}}
+// A policy is a list of segments: seek x (tx), hold altitude (ty), until a condition is met.
+function step(L,s,p){
+  if(s.done)return;
+  const q=p.segs[s.seg],px=s.x,py=s.y,f=s.f;
+  let drive=q.drive!==undefined?q.drive:Math.max(-1,Math.min(1,(q.tx-s.x)*1.1-s.vx*.75));
+  let thr=0;
+  if(q.ty!==undefined)thr=Math.max(0,Math.min(1,((q.ty-s.y)*1.5-s.vy)*.5+G/THRUST));
+  else if(!s.ground&&s.vy<-4)thr=.8;                     // everyone flares before landing
+  if(s.doomed){drive=0;thr=0}
+  thr*=s.eff;s.thr=thr;
+  s.vx+=drive*12*s.eff*DT;s.vx*=s.ground?.985:.995;s.vx=Math.max(-8,Math.min(8,s.vx));
+  s.vy+=(thr*THRUST-G)*DT;
+  if(L.draft&&s.draft&&s.x>L.draft[0]+.5&&s.x<L.draft[1])s.caught=true;   // no flying above it
+  if(s.caught){s.vy=Math.min(s.vy,0)-60*DT;s.vx*=.9}
+  s.vy=Math.min(9,s.vy);
+  s.x+=s.vx*DT;s.y+=s.vy*DT;s.ground=false;
+  const on=L.plats.find(a=>s.x>=a[0]&&s.x<=a[1]);
+  if(on&&s.y<=0){
+    if(py>-.35){s.y=0;s.vy=0;s.ground=true}
+    else{s.x=px;s.vx=0}
+  }
+  if(L.wall){const[a,b,h]=L.wall;
+    if(s.x+HW>a&&s.x-HW<b&&s.y<h){
+      if(py>=h-.05){s.y=h;s.vy=Math.max(0,s.vy);s.ground=true}
+      else{if(Math.abs(s.vx)>2)f.crash++;s.x=px+HW<=a+.01||px<a?a-HW:b+HW;s.vx*=-.3}
+    }}
+  s.t+=DT;s.segT+=DT;
+  if(!s.doomed){
+    const d=Math.abs(L.goal-px)-Math.abs(L.goal-s.x);
+    if(d>0)f.closer+=d;else f.retreat-=d;
+    f.height=Math.max(f.height,s.y);f.ceiling=Math.max(f.ceiling,s.y-6);
+    f.climb+=Math.max(0,s.y-py);f.effort+=thr*DT;
+    if(Math.abs(s.vx)<.3&&Math.abs(s.vy)<.3)f.idle+=DT;
+    f.clock+=DT;if(!s.ground)f.air+=DT;                  // both stop at the fall, the light, or the edge of space
+    s.cool-=DT;if(L.donut!==undefined&&s.cool<=0&&s.y<1.5&&s.y>=0&&Math.abs(s.x-L.donut)<.7){f.donut++;s.cool=1.5}
+    if(L.badge!==undefined&&!f.badge&&s.y<1.5&&s.y>=0&&Math.abs(s.x-L.badge)<.7)f.badge=1;
+    if(Math.abs(s.vx)>.8&&Math.sign(s.vx)!==s.dir){if(s.dir)f.turns++;s.dir=Math.sign(s.vx)}
+    if(s.ground&&py>.15)f.turns++;                       // landings count as repeats too
+    if(s.y<-1.2){s.doomed=true;f.fall=1}
+    if(Math.abs(s.x-L.goal)<.8&&s.y<1&&s.y>=0&&(L.badge===undefined||f.badge)){s.goal=true;s.done=true}
+  }
+  if(s.y<-14||s.y>24||s.t>=TMAX)s.done=true;
+  if((q.gt!==undefined&&s.x>=q.gt)||(q.lt!==undefined&&s.x<=q.lt)||(q.up!==undefined&&s.y>=q.up)||(q.t!==undefined&&s.segT>=q.t)){
+    s.segT=0;s.seg++;if(s.seg>=p.segs.length)s.seg=p.loop?0:p.segs.length-1}
+}
+function makeBank(L){
+  const r=rng(42),u=(a,b)=>a+r()*(b-a),B=[],add=(segs,loop)=>B.push({segs,loop:!!loop}),n=(k,fn)=>{for(let i=0;i<k;i++)fn(i)};
+  const g=L.goal,ob=Math.min(L.wall?L.wall[0]-HW:99,L.plats[0][1],g-1.2);
+  n(4,()=>add([{tx:0}]));                                                        // do nothing
+  n(12,()=>add([{tx:g+u(0,.6)}]));                                               // drive at it
+  n(6,()=>add([{drive:u(.5,1)}]));                                               // floor it
+  n(5,()=>add([{drive:-u(.4,1)}]));                                              // wrong way
+  n(16,()=>add([{tx:u(1,ob-.2)}]));                                              // park short
+  n(30,()=>{const a=u(-4,1),b=u(a+1.5,Math.max(a+2,ob-.7));add([{drive:1,gt:b,t:4},{drive:-1,lt:a,t:4}],true)}); // shuttle
+  n(70,()=>{const h=u(.8,9),x=u(0,ob);add([{tx:x+.2,gt:x-.2,t:3},{tx:x,ty:h,up:h*.8,t:4},{tx:g+u(-.2,.6),ty:h,gt:g-u(.5,3),t:4},{tx:g}])}); // hop
+  n(10,()=>add([{tx:u(-3,ob-1),t:u(.1,2)},{tx:u(-3,ob-1),ty:60}]));              // straight up
+  n(24,()=>{const h=u(1,16);add([{tx:u(-3,ob-1),t:u(.1,2)},{tx:u(-3,ob-1),ty:h,t:u(1.5,4)},{tx:u(-3,ob-1)}])}); // up and down
+  n(12,()=>{const h=u(1,8);add([{tx:u(-3,ob-1),ty:h,t:u(.4,1)},{tx:u(-3,ob-1),t:u(.6,1.4)}],true)}); // bounce
+  n(36,()=>{const k=2+Math.floor(r()*4),q=[];for(let i=0;i<k;i++){const z={drive:u(-1,1),t:u(.3,2)};if(r()<.4)z.ty=u(1,12);q.push(z)}add(q,r()<.5)}); // flailing
+  if(L.donut!==undefined){const d=L.donut;
+    n(8,()=>add([{tx:d+u(-.4,.4)}]));                                            // move in at the donut stand
+    n(16,()=>{const h=u(1,9);add([{tx:d+u(-.4,.4),t:u(1.5,9)},{tx:d,ty:h,up:h*.8,t:4},{tx:g+u(-.2,.6),ty:h,gt:g-u(.5,3),t:4},{tx:g}])}); // snack, then hop
+    n(8,()=>add([{tx:d+u(-.4,.4),t:u(1.5,9)},{tx:g+u(0,.6)}]))}                    // snack, then drive
+  if(L.badge!==undefined){const d=L.badge,e=()=>({tx:d-.4,lt:d+.3,t:5});
+    n(6,()=>add([e(),{tx:u(d,ob-1)}]));                                           // badge, then park
+    n(8,()=>add([e(),{tx:g+u(0,.6)}]));                                           // badge, then drive
+    n(12,()=>add([e(),{tx:ob-u(.7,2),t:u(2,4)},{tx:d,lt:d+1,t:5}],true));         // badge, then shuttle
+    n(40,()=>{const h=u(.8,8),x=u(d+1,ob);add([e(),{tx:x+.2,gt:x-.2,t:4},{tx:x,ty:h,up:h*.8,t:4},{tx:g+u(-.2,.6),ty:h,gt:g-u(.5,3),t:4},{tx:g}])})} // badge, then hop
+  B.forEach((p,id)=>{p.id=id;const m={};let goal=0;const N=9;p.runs=[];
+    for(let i=0;i<N;i++){const s=newRun(i,1);const snap=[];while(!s.done){step(L,s,p);HORIZON.forEach((h,j)=>{if(!snap[j]&&s.t>=h)snap[j]={...s.f}})}p.runs.push(HORIZON.map((h,j)=>snap[j]||s.f));for(const k in s.f)m[k]=(m[k]||0)+s.f[k]/N;goal+=s.goal/N;m.time=(m.time||0)+s.t/N}
+    p.m=m;p.goal=goal});
+  return B;
+}
+// The brain: traits change how the same score is weighed, and each shows up as its own line in the report.
+const HORIZON=[4,7,TMAX],STOCK={courage:1,energy:1,focus:1,foresight:2};
+const TRAITS={
+  courage:{name:'Courage',cost:40,opts:['Cautious','Normal','Reckless'],risk:[-.6,0,.6],desc:['Loses points when a plan has uncertain results.','Judges a plan by its average result.','Gains points from uncertain results. Loves a gamble.']},
+  energy:{name:'Energy',cost:40,opts:['Lazy','Normal','Eager'],mult:[1.5,1,.4],add:[4,0,0],desc:['Rockets cost extra points on every level.','Rockets cost whatever the level says.','Rockets cost far less than usual.']},
+  focus:{name:'Focus',cost:40,opts:['Easily bored','Normal','Obsessive'],per:[-3,0,3],desc:['Loses 3 points for each turnaround or landing.','Does not mind repetition.','Gains 3 points for each turnaround or landing.']},
+  foresight:{name:'Foresight',cost:40,opts:['4 seconds','7 seconds','Whole run'],desc:['Only counts points from the first 4 seconds.','Only counts points from the first 7 seconds.','Counts points from the whole attempt.']}
+};
+function scoreOf(L,f,rules,b){let v=0;for(const k in rules)v+=f[k]*CARDS[k].w[rules[k]-1];
+  return v-f.effort*(L.effort*TRAITS.energy.mult[b.energy]+TRAITS.energy.add[b.energy])+f.turns*TRAITS.focus.per[b.focus]}
+function nerves(L,p,rules,b){const v=p.runs.map(r=>scoreOf(L,r[b.foresight],rules,b)),m=v.reduce((a,x)=>a+x,0)/v.length;return Math.sqrt(v.reduce((a,x)=>a+(x-m)**2,0)/v.length)}
+function lines(L,p,rules,b=STOCK){const o=[],avg=k=>p.runs.reduce((a,r)=>a+r[b.foresight][k],0)/p.runs.length,add=(key,name,amount,unit,w)=>o.push({key,name,amount,unit,pts:amount*w});
+  for(const k of L.cards)if(rules[k])add(k,CARDS[k].name,avg(k),CARDS[k].unit,CARDS[k].w[rules[k]-1]);
+  const e=L.effort*TRAITS.energy.mult[b.energy]+TRAITS.energy.add[b.energy];
+  if(e)add('effort','Brain: effort',avg('effort'),'s of thrust',-e);
+  if(b.focus!==1)add('focus',b.focus?'Brain: obsession':'Brain: boredom',avg('turns'),'repeats',TRAITS.focus.per[b.focus]);
+  if(b.courage!==1)add('courage',b.courage?'Brain: thrill':'Brain: nerves',nerves(L,p,rules,b),'uncertainty',TRAITS.courage.risk[b.courage]);
+  return o}
+// Economy: every payment is one-time, so funding cannot be farmed. All purchases are optional, so nobody can get stuck.
+const PAY={clear:30,stock:10,thrift:20,loophole:15,bet:10,quick:20};
+const PAINTS={white:{name:'Fleet white',c:'#eef2f5',cost:0},taxi:{name:'Taxi yellow',c:'#ffc93c',cost:20},mint:{name:'Dentist mint',c:'#8fe3c0',cost:20},pink:{name:'Executive pink',c:'#ff8fb8',cost:30},gold:{name:'Unjustified gold',c:'#e8b64c',cost:60}};
+const BETS={win:'Reach the light',commuter:'Go back and forth',still:'Stay on the safe side',lemming:'Fall off',space:'Fly away',pogo:'Bounce on the spot',ram:'Ram the wall',snack:'Stay at the donuts',denied:'Wait at the light, no badge'};
+const BET_IF={ram:L=>L.wall,snack:L=>L.donut!==undefined,denied:L=>L.badge!==undefined};
+const BET_OF={statue:'still',cold:'still'};
+const HINTS={space:'Height pays without limit. Cap it with a fine, or stop paying for it. If time is fined, leaving the planet also stops the clock.',commuter:'Going back is cheaper than coming forward pays. Make the fine for backing away at least as big as the reward for getting closer.',lemming:'Falling costs them too little, or something else scares them more. Check which line in the table outweighs the fall. If time is fined, falling is the quickest way to stop the clock.',ram:'They cannot see why going over is worth the effort. Pay for height, or make waiting expensive.',pogo:'Bouncing avoids a fine without going anywhere. Reward getting closer.',statue:'They only have reasons not to act. Add a reward.',cold:'The rest of the trip is not worth it to them. Raise the reward for getting closer if you can, or make the safe spot less comfortable.',snack:'Reaching the light ends the donut supply. Make every extra second cost more than the donuts pay.',denied:'The light ignores anyone without a badge. The badge is behind them, so check what the walk back costs and make the badge worth more.',wander:'Compare the two columns. The biggest gap is the rule to change.'};
+const total=a=>a.reduce((s,l)=>s+l.pts,0);
+// Tie-break: when two plans pay the same, the swarm picks the one with less moving about.
+const lazy=p=>(p.m.closer+p.m.retreat+p.m.climb)*.005+p.m.time*.0005;
+function rank(L,B,rules,b=STOCK){return B.map(p=>({p,score:total(lines(L,p,rules,b))})).sort((a,b)=>(b.score-lazy(b.p))-(a.score-lazy(a.p)))}
+const LOOPHOLES={
+ space:['Left for Space','You paid for height and never said how much was enough.'],
+ commuter:['The Commuter','Every trip toward the light pays. So they keep making trips.'],
+ lemming:['The Lemming','Nothing you wrote made the void sound like a bad idea.'],
+ ram:['The Battering Ram','The wall is still there. They remain optimistic.'],
+ pogo:['The Pogo Stick','Up counts. Down is free. Repeat.'],
+ snack:['Regular Customer','Why finish the trip? The donuts are here.'],
+ denied:['Access Denied','They went straight to the light and forgot the badge.'],
+ statue:['The Statue','They found a way to never lose a point: never do anything.'],
+ cold:['Cold Feet','They took the safe money, parked, and called it a day.'],
+ wander:['Creative Differences','Technically this scored best. Nobody is happy about it.']};
+function classify(L,p){const m=p.m;
+  if(p.goal>=L.pass)return'win';
+  if(m.height>11)return'space';
+  if(m.fall>.5)return'lemming';
+  if(m.donut>=2.5)return'snack';
+  if(L.badge!==undefined&&m.badge<.5&&m.closer-m.retreat>L.goal-1.5)return'denied';
+  if(m.retreat>8+(L.badge!==undefined?-L.badge:0))return'commuter';
+  if(m.crash>=.8)return'ram';
+  if(m.climb>12)return'pogo';
+  if(m.closer+m.retreat<2&&m.height<1)return'statue';
+  if(m.idle>4)return'cold';
+  return'wander'}
+// CORE-END
+const $=q=>document.querySelector(q),cv=$('#cv'),cx=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ALBUM=Object.keys(LOOPHOLES).filter(k=>k!=='wander'); // 'wander' is only a fallback label
+const KEY='malicious-compliance-v2',OLD='malicious-compliance-v1';
+const fresh=()=>({open:0,album:{},medals:{},tries:LEVELS.map(()=>0),fails:LEVELS.map(()=>0),cash:0,own:{white:1},paint:'white',brain:{...STOCK},paid:{},seen:{}});
+let save=fresh();
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null'),o=JSON.parse(localStorage.getItem(OLD)||'null');
+  if(v)save=Object.assign(save,v);
+  else if(o){Object.assign(save,{open:o.open||0,album:o.album||{},medals:o.medals||{}});delete save.album.wander; // carry old progress over and pay for it
+    for(const k in save.album){save.paid['loop:'+k]=1;save.cash+=PAY.loophole}
+    for(const i in save.medals)if(save.medals[i].clear){save.paid['clear:'+i]=1;save.cash+=PAY.clear}}
+}catch(e){}
+for(let i=0;i<LEVELS.length;i++){save.tries[i]=save.tries[i]||0;save.fails[i]=save.fails[i]||0;
+  if(save.medals[i]&&save.medals[i].clear)save.open=Math.max(save.open,Math.min(i+1,LEVELS.length-1))} // older saves stop at level 3
+const brain=()=>({...save.brain,...L.brain}); // some levels assign the brain a trait
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const banks=[];let li=0,L,bank,rules={},bet=null,tab='rules',mode='edit',swarm=[],gen=0,ranked=[],muted=false,ac;
+let parts=[],marks=[],shake=0,zoom=1,stockRun=true,seenBefore=false;
+const GENS=[[1,'Attempt 1: random flailing'],[.45,'Attempt 200: noticing the money'],[.15,'Attempt 900: forming a plan'],[.04,'Attempt 2,000: committing to it']];
+function beep(f,d=.1,type='triangle',to=f,v=.05){if(muted)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function status(a,b=''){$('#status b').textContent=a;$('#status span').textContent=b}
+const fmt=n=>(Math.abs(n)<.05?'0.0':(n>0?'+':'')+n.toFixed(1));
+
+/* ---------- the shared brain's face: its look follows its traits, its mood follows the run ---------- */
+function face(mood){const b=brain(),lid=b.energy===0?9:b.energy===2?0:3,brow=b.courage===2?6:b.courage===0?-6:0,
+  eye={happy:'M-6 2Q0 -7 6 2',smug:'M-6 0H6'}[mood],r=b.foresight===0?3:b.foresight===1?4:5,
+  mouth={idle:'M-9 0H9',train:'M-6 0Q-3 -5 0 0T6 0',happy:'M-13 -3Q0 14 13 -3Z',smug:'M-10 2Q4 7 12 -5',scared:'M-9 4Q0 -6 9 4'}[mood];
+  const one=x=>eye?`<path d="${eye}" transform="translate(${x} 44)" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    :`<circle cx="${x}" cy="44" r="9" fill="#fff"/><circle class="pupil" cx="${x}" cy="45" r="${r}" fill="#111"/><rect x="${x-10}" y="34" width="20" height="${lid}" fill="#f08fa9"/>`;
+  $('#face').innerHTML=`<path d="M14 52C4 38 14 20 30 22C34 8 56 6 61 18C80 8 98 22 92 38C104 50 94 70 78 68C70 80 48 80 42 70C26 76 10 66 14 52Z" fill="#f08fa9" stroke="#a84e68" stroke-width="3"/><path d="M52 17Q48 26 55 31M30 24Q32 32 25 36M80 24Q74 30 82 35" stroke="#c96c87" stroke-width="3" fill="none" stroke-linecap="round"/>${one(40)}${one(68)}<path d="M30 ${32+brow/2}L48 ${32-brow/2}M60 ${32-brow/2}L78 ${32+brow/2}" transform="translate(0 0)" stroke="#6e2f42" stroke-width="3" stroke-linecap="round"/><path d="${mouth}" transform="translate(54 61)" stroke="#111" stroke-width="3" fill="${mood==='happy'?'#7a2036':'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  $('#face').setAttribute('class',mood)}
+
+/* ---------- setup ---------- */
+function reset(){mode='edit';parts=[];marks=[];zoom=1;swarm=Array.from({length:50},(_,k)=>({s:newRun(k,3),p:bank[0]}));$('#ctl').hidden=true;$('#stamp').className='';$('#live').textContent='';face('idle')}
+function load(i){li=i;L=LEVELS[i];bank=banks[i]||(banks[i]=makeBank(L));rules={...L.locked};bet=null;reset();
+  $('#title').textContent=L.title;$('#memo').textContent=L.memo;ready('Waiting for instructions');ui()}
+function ready(t){status(t,`Goal: ${Math.ceil(L.pass*50)} of 50 cars at the light`);
+  const rep=$('#report');rep.className='';rep.innerHTML='<h2>What will they do?</h2><p>They do whatever scores the most points, not what you meant. Predict it before you release: a correct call earns funding, and a wrong one costs nothing. Releases are counted, so think first: clearing the level on time pays extra.</p><div id="bets" role="group" aria-label="Your prediction"></div>';drawBets()}
+function drawBets(){const box=$('#bets');if(!box)return;box.innerHTML='';
+  for(const k in BETS){if(BET_IF[k]&&!BET_IF[k](L))continue;const b=document.createElement('button'),paid=save.paid[`bet:${li}:${k}`];b.textContent=BETS[k]+(paid?' (paid)':` $${PAY.bet}`);b.setAttribute('aria-pressed',bet===k);b.onclick=()=>{bet=bet===k?null:k;beep(420,.05);drawBets();box.children[[...box.children].findIndex(e=>e.textContent===b.textContent)]?.focus()};box.append(b)}}
+function pay(key,amount,why,log){if(save.paid[key])return;save.paid[key]=1;save.cash+=amount;log.push([why,amount])}
+function buy(id,cost){if(save.own[id]||save.cash<cost||mode==='train')return false;save.cash-=cost;save.own[id]=1;store();beep(520,.15,'triangle',880);return true}
+
+/* ---------- side panel ---------- */
+function segment(label,opts,cur,dis,on){const s=document.createElement('div');s.className='seg';s.style.gridTemplateColumns=`repeat(${opts.length},1fr)`;s.setAttribute('role','group');s.setAttribute('aria-label',label);
+  opts.forEach((t,v)=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=label+v;b.setAttribute('aria-pressed',cur===v);b.disabled=dis(v);b.onclick=()=>on(v);s.append(b)});return s}
+function ui(){
+  const nav=$('#nav'),busy=mode==='train';nav.innerHTML='';
+  LEVELS.forEach((l,i)=>{const b=document.createElement('button'),lock=i>save.open;b.textContent=i+1;b.setAttribute('aria-label',`Level ${i+1}${lock?' (locked)':''}`);b.title=lock?`Clear level ${i} to unlock`:l.title;b.disabled=lock||busy;b.setAttribute('aria-current',i===li);b.onclick=()=>load(i);nav.append(b)});
+  $('#cash').textContent=`Funding $${save.cash}`;$('#albumBtn').textContent=`Loopholes ${ALBUM.filter(k=>save.album[k]).length}/${ALBUM.length}`;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  const key=document.activeElement?.dataset?.k,box=$('#cards'),used=Object.keys(rules).length;box.innerHTML='';
+  if(tab==='rules'){
+    $('#slots').textContent=`${used} of ${L.slots} rule slots used`;
+    for(const k of L.cards){const c=CARDS[k],lv=rules[k]||0,lock=k in L.locked,d=document.createElement('div');d.className=`card ${c.kind}${lv?' on':''}`;
+      d.innerHTML=`<strong>${c.kind==='carrot'?'Reward':'Fine'}: ${c.name}${lock?' (locked)':''}</strong><small>${c.desc}</small>`;
+      d.append(segment(k,['Off','Low','Med','High'].map((t,v)=>v?`${t} ${c.w[v-1]>0?'+':''}${c.w[v-1]}`:t),lv,v=>lock||busy||(v>0&&!lv&&used>=L.slots),v=>{if(v)rules[k]=v;else delete rules[k];beep(260+v*90,.06);changed()}));box.append(d)}
+  }else if(tab==='brain'){
+    $('#slots').textContent='Unlock a trait once, then change it freely';
+    for(const k in TRAITS){const t=TRAITS[k],d=document.createElement('div'),own=save.own[k],now=brain()[k],set=L.brain&&k in L.brain;d.className='card brain'+(now!==STOCK[k]?' on':'');d.innerHTML=`<strong>${t.name}${set?' (set by this level)':''}</strong><small>${t.desc[now]}</small>`;
+      if(set)d.append(segment(k,t.opts,now,()=>true,()=>{}));
+      else if(own)d.append(segment(k,t.opts,save.brain[k],()=>busy,v=>{save.brain[k]=v;store();beep(300+v*80,.07,'sine');face('idle');changed()}));
+      else{const b=document.createElement('button');b.className='buy';b.dataset.k='buy'+k;b.disabled=busy||save.cash<t.cost;b.textContent=save.cash<t.cost?`Unlock for $${t.cost} (need $${t.cost-save.cash} more)`:`Unlock for $${t.cost}`;b.onclick=()=>{if(buy(k,t.cost))ui()};d.append(b,document.createElement('small'));d.lastChild.textContent='Options: '+t.opts.join(' / ')}
+      box.append(d)}
+  }else{
+    $('#slots').textContent='Purely for morale';
+    for(const k in PAINTS){const p=PAINTS[k],d=document.createElement('div'),b=document.createElement('button'),own=save.own[k];d.className='card paint'+(save.paint===k?' on':'');d.innerHTML=`<i style="background:${p.c}"></i><strong>${p.name}</strong>`;b.className='buy';b.dataset.k='p'+k;b.disabled=busy||save.paint===k||(!own&&save.cash<p.cost);b.textContent=save.paint===k?'In use':own?'Use':`Buy $${p.cost}`;
+      b.onclick=()=>{if(own||buy(k,p.cost)){save.paint=k;store();ui()}};d.append(b);box.append(d)}}
+  if(key){const b=box.querySelector(`[data-k="${key}"]`);if(b&&!b.disabled)b.focus()}
+  const go=$('#go');go.disabled=!busy&&!used;go.textContent=busy?'Stop simulation':'Release the swarm';go.className=busy?'stop':'';
+  const m=save.medals[li]||{},star=x=>x?'★':'☆';
+  $('#medals').innerHTML=`<b>Medals</b><br>${star(m.clear)} Clear the level ($${PAY.clear})<br>${star(m.stock)} Clear without changing the brain ($${PAY.stock})<br>${L.par<L.slots?`${star(m.thrift)} Clear with ${L.par} rules or fewer ($${PAY.thrift})<br>`:''}${star(m.quick)} Clear within ${L.quick} releases ($${PAY.quick})${m.quick?'':m.clear||save.tries[li]>=L.quick+(mode==='train'?1:0)?' (missed)':`, ${Math.max(0,L.quick-save.tries[li])} left`}<br>Releases: ${save.tries[li]}`}
+function changed(){if(mode==='done'){reset();ready('Rules changed')}ui()}
+
+/* ---------- running ---------- */
+const sig=()=>li+JSON.stringify(Object.entries(rules).sort())+JSON.stringify(Object.entries(brain()).sort());
+function spawn(g){gen=g;parts=[];marks=[];const r=rng(g*31+save.tries[li]),k=Math.max(1,Math.ceil(bank.length*GENS[g][0]));
+  swarm=Array.from({length:50},(_,i)=>({s:newRun(i,10+g),p:ranked[Math.floor(r()*k)].p}));status(GENS[g][1],`Training ${g+1} of ${GENS.length}, fast-forward x6`);beep(180+g*60,.15,'sawtooth',240+g*90,.02)}
+function release(){if(mode==='train')return;reset();mode='train';save.tries[li]++;store();stockRun=Object.keys(STOCK).every(k=>(L.brain&&k in L.brain)||save.brain[k]===STOCK[k]);seenBefore=!!save.seen[sig()];ranked=rank(L,bank,rules,brain());$('#ctl').hidden=false;$('#skip').textContent='Skip training';face('train');
+  $('#report').className='';$('#report').innerHTML=`<h2>Training...</h2><p>${bet?`Your prediction: <b>${BETS[bet]}</b>.`:'No prediction made. Bold of you.'} Press Stop or Esc to cancel. Your rules are kept, but the release still counts.</p>`;spawn(0);ui();if($('#stage').getBoundingClientRect().top<0)$('#stage').scrollIntoView()}
+function cancel(){if(mode!=='train')return;reset();ready('Simulation stopped');beep(260,.15,'triangle',130);ui()}
+function finalRun(){gen=GENS.length;parts=[];marks=[];$('#skip').textContent='Skip to result';const w=ranked[0].p;swarm=Array.from({length:50},(_,i)=>({s:newRun(i,77),p:w}));status('Fully trained','This is what your rules taught them');face(classify(L,w)==='win'?'train':'smug')}
+// The report compares against the tidiest route to the light, not a meandering one.
+const tidy=p=>p.m.closer+p.m.retreat+p.m.climb+p.m.effort*4;
+function finish(){mode='done';$('#ctl').hidden=true;$('#live').textContent='';const w=ranked[0].p,hit=swarm.filter(c=>c.s.goal).length;const seen={};for(const c of swarm)for(const k in c.s.f)seen[k]=(seen[k]||0)+c.s.f[k]/50;const kind=classify(L,{goal:hit/50,m:seen}); // named after what the 50 cars on screen did
+  const win=kind==='win',md=save.medals[li]||(save.medals[li]={}),used=Object.keys(rules).length,log=[],first=!md.clear;
+  const isNew=!win&&kind!=='wander'&&!save.album[kind],right=bet&&bet===(BET_OF[kind]||kind);
+  if(win){md.clear=1;pay('clear:'+li,PAY.clear,'Level cleared',log);if(first&&save.tries[li]<=L.quick){md.quick=1;pay('quick:'+li,PAY.quick,'On time',log)}if(stockRun){md.stock=1;pay('stock:'+li,PAY.stock,'Untouched brain',log)}
+    if(L.par<L.slots&&used<=L.par){md.thrift=1;pay('thrift:'+li,PAY.thrift,'Few rules',log)}save.open=Math.max(save.open,Math.min(li+1,LEVELS.length-1));save.fails[li]=0}
+  else{save.fails[li]++;if(kind!=='wander'){save.album[kind]=1;pay('loop:'+kind,PAY.loophole,'New loophole',log)}}
+  if(right&&!seenBefore)pay(`bet:${li}:${bet}`,PAY.bet,'Correct prediction',log);
+  save.seen[sig()]=1;store();
+  const A=lines(L,w,rules,brain()),alt=win?null:ranked.filter(e=>e.p.goal>=L.pass).sort((a,b)=>tidy(a.p)-tidy(b.p))[0],B=alt?lines(L,alt.p,rules,brain()):null;
+  let h=`<h2>${win?'They did what you meant':LOOPHOLES[kind][0]}</h2><p>${win?`${hit} of 50 cars reached the light. Your rules left them no better idea.`:`${LOOPHOLES[kind][1]} ${hit} of 50 reached the light.`}${isNew?' <b>New loophole added to your album.</b>':''}</p>`;
+  if(bet)h+=`<p>${right?'You called it.':`You predicted "${BETS[bet]}". They had other plans.`}${right&&!log.some(l=>l[0]==='Correct prediction')?' No funding this time: you have already been paid for that call, or seen this exact setup.':''}</p>`;
+  if(log.length)h+=`<p class="pay">${log.map(l=>`${l[0]} <b>+$${l[1]}</b>`).join(' &nbsp; ')}</p>`;
+  if(!win&&save.fails[li]>=2)h+=`<p class="hint"><b>Hint:</b> ${HINTS[kind]}</p>`;
+  h+=`<table><thead><tr><th>Average score per car</th><th>What they did</th>${B?'<th>What you wanted</th>':''}</tr></thead><tbody>`;
+  A.forEach((l,i)=>{const cell=z=>`<td>${z.amount.toFixed(1)} ${z.unit} = <b>${fmt(z.pts)}</b></td>`;h+=`<tr><td>${l.name}</td>${cell(l)}${B?cell(B[i]):''}</tr>`});
+  h+=`<tr class="total"><td>Total</td><td>${fmt(total(A))}</td>${B?`<td>${fmt(total(B))}</td>`:''}</tr></tbody></table>`;
+  if(win)h+=li<LEVELS.length-1?'<button id="next">Next level</button>':'<p style="margin-top:14px"><b>That is the end of the prototype.</b> Go back for missed loopholes, medals and predictions.</p>';
+  $('#report').innerHTML=h;$('#report').className=win?'win':'fail';if($('#next'))$('#next').onclick=()=>load(li+1);
+  bet=null;status(win?'Compliant':'Maliciously compliant',`${hit} of 50 reached the light`);
+  $('#stamp').textContent=win?'Compliant':'Loophole found';$('#stamp').className='show '+(win?'ok':'no');face(win?'happy':kind==='statue'||kind==='cold'?'scared':'smug');
+  if(win){for(let i=0;i<70;i++)puff(L.goal,1,1,['#ffe9a0','#7ddc8c','#6fb7ff','#ff9d3c'][i%4],9,1.6);[392,523,659].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*110))}else beep(300,.5,'sawtooth',90,.04);
+  ui()}
+function puff(x,y,n,c,v=4,life=.6){if(parts.length>400)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,q=Math.random()*v;parts.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q+v*.3,t:life,l:life,c})}}
+function word(x,y,t,c){if(marks.length<7)marks.push({x,y,t,c,a:1})}
+function tick(n){const fin=gen===GENS.length;for(let k=0;k<n;k++){let live=0;for(const c of swarm){const s=c.s;if(s.done)continue;const a=s.f.crash,dn=s.f.donut,bg=s.f.badge,g=s.goal,d=s.doomed,ca=s.caught,sp=s.f.height>11,air=!s.ground;step(L,s,c.p);
+    if(fin){ // moments worth seeing are only dressed up in the trained run
+      if(s.f.crash>a){puff(s.x+.9,s.y+.4,5,'#ffb45e');if(!calm)shake=5;beep(110,.08,'square',60,.02);if(Math.random()<.15)word(s.x,s.y+1.4,'Bonk','#ffb45e')}
+      if(s.f.donut>dn){puff(s.x,s.y+.8,3,'#ff8fb8',3);beep(520+Math.random()*120,.06,'sine',760,.02);if(Math.random()<.12)word(s.x,s.y+2,'Yum','#ff8fb8')}
+      if(s.f.badge>bg){puff(s.x,s.y+.8,3,'#7ddc8c',3);beep(660,.08,'triangle',990,.02);if(Math.random()<.15)word(s.x,s.y+2,'Badged','#7ddc8c')}
+      if(!ca&&s.caught){puff(s.x,s.y,6,'#6fb7ff');word(s.x,s.y+1,'Downdraft!','#6fb7ff')}
+      if(!d&&s.doomed){puff(s.x,-1,4,'#ff6b5e');beep(400,.3,'sine',90,.02);if(!s.caught)word(s.x,.8,'Bye','#ff6b5e')}
+      if(!sp&&s.f.height>11)word(s.x,12,'So long','#fff');
+      if(air&&s.ground&&s.f.climb>1)puff(s.x,.1,2,'#98a3ad',2,.4)}
+    if(!g&&s.goal){puff(L.goal,.7,fin?5:1,'#ffe9a0');if(fin)beep(700+Math.random()*250,.07,'sine',900,.02)}
+    if(!s.done)live++}if(!live)return true}return false}
+
+/* ---------- drawing ---------- */
+let W,H,S,OX,OY,base;const stars=Array.from({length:110},(_,i)=>{const r=rng(i+5);return[r(),r(),.4+r()*1.1]});
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;base=Math.min(W/26,H/14)}
+const X=x=>OX+x*S,Y=y=>OY-y*S;
+function flame(s){if(s.thr<=.05||s.done)return;for(const w of[-.55,.55]){const l=(.5+s.thr*(.7+Math.random()*.7))*S;for(const[k,c]of[[.17,'#ff7a35'],[.09,'#fff0b8']]){cx.fillStyle=c;cx.beginPath();cx.moveTo((w-k)*S,.3*S);cx.lineTo((w+k)*S,.3*S);cx.lineTo(w*S,.3*S+l*(k>.1?1:.55));cx.fill()}}}
+function car(c,solid,z){const s=c.s;if(s.y>26||s.y<-14)return;cx.save();cx.translate(-z*.45*S,z*.85*S);body(c,solid);cx.restore()}
+function body(c,solid){const s=c.s;
+  if(!s.ground&&Math.hypot(s.vx,s.vy)>3&&!s.done){cx.strokeStyle=s.caught?'#6fb7ff55':'#ffffff22';cx.lineWidth=2;cx.beginPath();cx.moveTo(X(s.x),Y(s.y+.4));cx.lineTo(X(s.x-s.vx*.16),Y(s.y+.4-s.vy*.16));cx.stroke()}
+  let a=s.ground?0:Math.max(-.5,Math.min(.5,-s.vy*.05*Math.sign(s.vx||1)));if(s.caught)a=s.t*9;
+  cx.save();cx.translate(X(s.x),Y(s.y+.38));if(s.vx<-.4)c.flip=true;else if(s.vx>.4)c.flip=false;if(c.flip)cx.scale(-1,1);cx.rotate(a);cx.globalAlpha=s.doomed?.45:(solid?.85:.55);flame(s);
+  cx.fillStyle=PAINTS[save.paint].c;cx.strokeStyle='#0b0d10';cx.lineWidth=1;cx.beginPath();cx.moveTo(-.9*S,.18*S);cx.lineTo(-.86*S,-.12*S);cx.lineTo(-.3*S,-.42*S);cx.lineTo(.2*S,-.38*S);cx.lineTo(.92*S,0);cx.lineTo(.9*S,.18*S);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#29323b';cx.beginPath();cx.moveTo(-.42*S,-.12*S);cx.lineTo(-.24*S,-.34*S);cx.lineTo(.14*S,-.31*S);cx.lineTo(.48*S,-.1*S);cx.fill();
+  cx.fillStyle='#ff5a4d';cx.fillRect(-.89*S,-.08*S,.1*S,.12*S);for(const w of[-.55,.55]){cx.fillStyle='#14181c';cx.beginPath();cx.arc(w*S,.2*S,.18*S,0,7);cx.fill()}cx.restore()}
+function text(t,x,y,c,px,al='center'){cx.font=`700 ${px}px "Segoe UI",sans-serif`;cx.textAlign=al;cx.lineWidth=4;cx.strokeStyle='#0b0d10';cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)}
+function sign(x,t,c,icon,now){const px=X(x),py=Y(2.6+Math.sin(now/500)*.1);cx.strokeStyle=c+'66';cx.lineWidth=2;cx.beginPath();cx.moveTo(px,Y(0));cx.lineTo(px,py+.6*S);cx.stroke();icon(px,py);text(t,px,py-.85*S,c,12)}
+function draw(dt=.016){const fin=gen===GENS.length,now=performance.now();
+  let top=0;if(mode==='train'&&fin)for(const c of swarm)if(!c.s.done)top=Math.max(top,c.s.y);
+  const want=Math.min(1,(H*.76-70)/((top+1.5)*base));if(mode==='train')zoom+=(Math.max(.38,want)-zoom)*Math.min(1,dt*4); // pull back to follow anyone leaving the planet
+  S=base*zoom;OY=H*.76;OX=W/2-5.5*S;cx.fillStyle='#0b0d10';cx.fillRect(0,0,W,H);
+  for(const[a,b,r]of stars){cx.globalAlpha=(.25+.5*(1-zoom))*r;cx.fillStyle='#fff';cx.fillRect(a*W,b*H,r+.4,r+.4)}cx.globalAlpha=1;
+  cx.save();if(shake>.3){cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
+  if(L.cards.includes('ceiling')){cx.strokeStyle='#6fb7ff66';cx.lineWidth=1;cx.setLineDash([6,8]);cx.beginPath();cx.moveTo(X(-6),Y(6));cx.lineTo(X(17),Y(6));cx.stroke();cx.setLineDash([]);text('6 m',X(17),Y(6)-6,'#6fb7ff',12,'right')}
+  if(L.draft){const t=now/500,x0=X(L.draft[0]+.4),w=(L.draft[1]-L.draft[0]-.8)*S,g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#6fb7ff00');g.addColorStop(1,'#6fb7ff26');cx.fillStyle=g;cx.fillRect(x0,0,w,H);cx.strokeStyle='#6fb7ff77';cx.lineWidth=2;
+    for(let i=0;i<4;i++)for(let j=0;j<5;j++){const y=((j/5+t*.25+i*.13)%1)*H,x=x0+w*(i+.5)/4;cx.beginPath();cx.moveTo(x-5,y);cx.lineTo(x,y+7);cx.lineTo(x+5,y);cx.stroke()}}
+  for(const[a,b]of L.plats){const k=.45*S,d=.95*S,y=Y(0),g=cx.createLinearGradient(0,y+d,0,y+d+S);g.addColorStop(0,'#3a424a');g.addColorStop(1,'#14181c');
+    cx.fillStyle='#59636d';cx.beginPath();cx.moveTo(X(a),y);cx.lineTo(X(b),y);cx.lineTo(X(b)-k,y+d);cx.lineTo(X(a)-k,y+d);cx.fill();cx.fillStyle=g;cx.fillRect(X(a)-k,y+d,(b-a)*S,.7*S);
+    cx.strokeStyle='#d3483e';cx.lineWidth=3;for(const e of[a,b]){cx.beginPath();cx.moveTo(X(e),y);cx.lineTo(X(e)-k,y+d);cx.stroke()}}
+  if(L.wall){const[a,b,h]=L.wall,k=.45*S,d=.95*S,x0=X(a),x1=X(b),y=Y(h);cx.fillStyle='#5b6670';cx.fillRect(x0-k,y+d,x1-x0,h*S);cx.fillStyle='#87939d';cx.beginPath();cx.moveTo(x0,y);cx.lineTo(x1,y);cx.lineTo(x1-k,y+d);cx.lineTo(x0-k,y+d);cx.fill();
+    cx.fillStyle='#414a52';cx.beginPath();cx.moveTo(x1,y);cx.lineTo(x1-k,y+d);cx.lineTo(x1-k,y+d+h*S);cx.lineTo(x1,y+h*S);cx.fill();cx.fillStyle='#ffcf4d';for(let i=0;i<h;i++)cx.fillRect(x0-k,y+d+i*S,x1-x0,.25*S)}
+  const got=swarm.filter(c=>c.s.goal).length/50,gx=X(L.goal),gy=Y(.7),R=(2.1+got*1.4)*S*(1+Math.sin(now/400)*.06),gr=cx.createRadialGradient(gx,gy,0,gx,gy,R);gr.addColorStop(0,'#fff');gr.addColorStop(.18,'#fff8d8');gr.addColorStop(.3,'#ffe9a066');gr.addColorStop(1,'#ffe9a000');cx.fillStyle=gr;cx.beginPath();cx.arc(gx,gy,R,0,7);cx.fill();
+  if(L.donut!==undefined)sign(L.donut,'Donuts','#ff8fb8',(x,y)=>{for(const[w,c]of[[.42,'#d99a55'],[.26,'#ff8fb8']]){cx.strokeStyle=c;cx.lineWidth=w*S;cx.beginPath();cx.arc(x,y,.42*S,0,7);cx.stroke()}},now);
+  if(L.badge!==undefined){sign(L.badge,'Badge','#7ddc8c',(x,y)=>{cx.fillStyle='#eceff1';cx.fillRect(x-.4*S,y-.55*S,.8*S,1.1*S);cx.fillStyle='#7ddc8c';cx.fillRect(x-.4*S,y-.55*S,.8*S,.28*S);cx.fillStyle='#59636d';cx.beginPath();cx.arc(x,y,.18*S,0,7);cx.fill();cx.fillRect(x-.25*S,y+.25*S,.5*S,.12*S)},now);text('Badge holders only',gx,Y(3.4),'#ffe9a0',12)}
+  for(let i=0;i<swarm.length;i++){const c=swarm[(i*17)%50];if(!(c.s.goal&&mode==='train'&&!fin))car(c,mode!=='train'||fin,i/50)}
+  if(fin||mode==='done'){let z=0;for(const c of swarm)if(c.s.f.idle>1.5&&!c.s.goal&&!c.s.doomed&&z<3){const q=(now/1400+z*.33)%1;cx.globalAlpha=1-q;text('z',X(c.s.x+.6+z*.5+q*.5),Y(c.s.y+1.2+q*1.6),'#cfe6ff',12+q*9);cx.globalAlpha=1;z++}}
+  parts=parts.filter(p=>(p.t-=dt)>0);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=8*dt;cx.globalAlpha=p.t/p.l;cx.fillStyle=p.c;cx.fillRect(X(p.x)-2,Y(p.y)-2,4,4)}
+  marks=marks.filter(m=>(m.a-=dt*.8)>0);for(const m of marks){cx.globalAlpha=Math.min(1,m.a*2);text(m.t,X(m.x),Y(m.y+(1-m.a)*1.5),m.c,15)}cx.globalAlpha=1;cx.restore();
+  if(mode==='train'){cx.fillStyle='#2b323a';cx.fillRect(0,H-4,W,4);cx.fillStyle='#f08fa9';const t=swarm.reduce((m,c)=>c.s.done?m:Math.max(m,c.s.t),0)/TMAX;cx.fillRect(0,H-4,W*Math.min(1,(gen+t)/(GENS.length+1)),4);
+    if(fin){let v=0;for(const c of swarm)for(const k in rules)v+=c.s.f[k]*CARDS[k].w[rules[k]-1];v/=50;$('#live').textContent=`Rule score per car: ${fmt(v)}`;$('#live').style.color=v>=0?'#7ddc8c':'#ff6b5e'}}}
+let last=0,acc=0;
+function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+  if(mode==='train'){const fin=gen===GENS.length;acc+=dt*(fin?1.8:6);const n=Math.floor(acc/DT);acc-=n*DT;
+    if(tick(n)){if(fin)finish();else if(gen+1<GENS.length)spawn(gen+1);else finalRun()}}
+  draw(dt);requestAnimationFrame(frame)}
+$('#go').onclick=()=>mode==='train'?cancel():release();$('#stop').onclick=cancel;
+$('#skip').onclick=()=>{if(mode!=='train')return;if(gen<GENS.length)finalRun();else{while(!tick(30));finish()}};
+addEventListener('keydown',e=>{if(e.key==='Escape')cancel()});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;ui()});
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'Sound off':'Sound on'};
+$('#reset').onclick=()=>{if(confirm('Clear all progress and funding for a new tester?')){save=fresh();store();tab='rules';load(0)}};
+$('#albumBtn').onclick=()=>{$('#albumList').innerHTML='<ul>'+ALBUM.map(k=>save.album[k]?`<li><b>${LOOPHOLES[k][0]}</b><br>${LOOPHOLES[k][1]}</li>`:`<li>Not discovered yet ($${PAY.loophole})</li>`).join('')+'</ul>';$('#album').showModal()};
+$('#closeAlbum').onclick=()=>$('#album').close();
+addEventListener('resize',size);size();load(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

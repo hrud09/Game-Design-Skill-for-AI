@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pile-Up Bots - Prototype</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#f6c89a;font:600 16px "Segoe UI",system-ui,sans-serif;color:#33202b}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:fixed;left:16px;right:16px;top:12px;display:flex;gap:8px;align-items:flex-start}
+#info{flex:1}#info b{display:block;font-size:22px}
+button{font:inherit;color:#fff;background:#33202b;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+#panel{position:fixed;left:0;right:0;bottom:0;background:#33202b;color:#fff;padding:12px 16px 14px}
+#panel>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:1150px;margin:0 auto}#prog{margin-bottom:10px!important}
+#prog button,#prog i{min-width:112px;height:44px;box-sizing:border-box;border-radius:8px;padding:0 10px;font-size:14px}
+#prog i{border:2px dashed #8f6a78;color:#b796a3;font-style:normal;display:flex;align-items:center;justify-content:center}
+#prog button{background:#ffd166;color:#33202b}#prog button.now{background:#fff;outline:3px solid #ff7b32}#prog button.past{opacity:.45}
+#cards button{background:#6b4a5a;font-size:14px}#cards button:disabled,#prog button:disabled{cursor:default}#cards button:disabled{opacity:.45}
+#prog #go{background:#ff7b32;color:#26141d;font-size:17px;min-width:130px;height:44px}#prog #go.on{background:#fff}
+@media(max-width:700px){#prog button,#prog i{min-width:0;flex:1 1 28%;font-size:12px;height:38px}#cards button{font-size:12px;padding:8px 9px}#info b{font-size:18px}#info{font-size:14px}#top button{font-size:13px;padding:8px}}
+#msg{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);background:#fff4e6;padding:18px 28px;border-radius:12px;text-align:center;font-size:20px}
+#msg[hidden]{display:none}#msg button{margin-top:12px}
+</style></head><body>
+<canvas id="cv" role="img" aria-label="Rocket car level"></canvas>
+<div id="top"><div id="info"><b></b><span></span></div><button id="undo">Undo (Z)</button><button id="again">Restart (R)</button></div>
+<div id="panel"><div id="prog"></div><div id="cards"></div></div>
+<div id="msg" hidden></div>
+<script>
+// CORE-BEGIN: physics and levels, no DOM
+const DT=1/60,CW=1.7,CH=.85,MAXV=8,FUEL=.45;
+// solids and spikes are [x, y, width, height] with y pointing up; the road surface is y = 0
+const LEVELS=[
+ {name:'The pit',tip:'One jump is too short. But a wreck in the pit is something to land on.',cars:8,w:36,start:3,goal:[32,1],solid:[[-3,-8,12,8],[9,-8,17,6],[26,-8,13,8]],spikes:[[9,-2,17,.4]]},
+ {name:'The wall',tip:'Too high to climb from the road. Give the bots something to stand on.',cars:8,w:32,start:3,goal:[27,1],solid:[[-3,-8,38,8],[17,0,2.5,6.2]],spikes:[]},
+ {name:'The letterbox',tip:'The doorway is low and right at the edge. Long jumps hit the wall.',cars:10,w:38,start:3,goal:[35,1],solid:[[-3,-8,11,8],[8,-8,17,6],[25,-8,16,8],[25,1.7,2.5,9.4]],spikes:[[8,-2,17,.4]]}
+];
+const hit=(x,y,b)=>x<b[0]+b[2]-1e-6&&x+CW>b[0]+1e-6&&y<b[1]+b[3]-1e-6&&y+CH>b[1]+1e-6;
+const newCar=L=>({x:L.start-CW/2,y:0,vx:0,vy:0,fuel:FUEL,ground:true,burn:false});
+// Returns '', 'crash' or 'goal'.
+function step(L,wrecks,c,dir,up){
+  c.vx+=dir*(c.ground?34:24)*DT;if(!dir)c.vx*=c.ground?.86:.985;c.vx=Math.max(-MAXV,Math.min(MAXV,c.vx));
+  c.burn=up&&c.fuel>0;if(c.burn){c.vy+=44*DT;c.fuel-=DT}
+  c.vy=Math.max(-16,Math.min(9,c.vy-22*DT));
+  const all=[...L.solid,...wrecks];let out='';
+  let x=c.x+c.vx*DT,b=all.find(b=>hit(x,c.y,b));
+  if(b){ // small lips are climbed, everything else stops the car
+    const lip=b[1]+b[3];if(c.ground&&lip-c.y<.2&&!all.some(o=>hit(x,lip,o)))c.y=lip;
+    else{x=c.vx>0?b[0]-CW:b[0]+b[2];if(Math.abs(c.vx)>7)out='crash';c.vx=0}}
+  c.x=Math.max(-1.5,Math.min(L.w,x));
+  let y=c.y+c.vy*DT;c.ground=false;const hs=all.filter(b=>hit(c.x,y,b));
+  if(hs.length){if(c.vy<=0){y=Math.max(...hs.map(b=>b[1]+b[3]));c.ground=true;if(c.vy<-15.5)out='crash';c.fuel=FUEL}else y=Math.min(...hs.map(b=>b[1]))-CH;c.vy=0}
+  c.y=y;
+  if(L.spikes.some(s=>hit(c.x,c.y,s)))out='crash';
+  if(Math.hypot(c.x+CW/2-L.goal[0],c.y+CH/2-L.goal[1])<1.3)return'goal';
+  return out}
+// A wreck drops straight down until something holds it up, then never moves again.
+function settle(L,wrecks,c){let y=-8;for(const b of[...L.solid,...wrecks,...L.spikes])if(c.x<b[0]+b[2]-1e-6&&c.x+CW>b[0]+1e-6&&b[1]+b[3]<=c.y+.45)y=Math.max(y,b[1]+b[3]);return[c.x,y,CW,CH]}
+// A bot runs its cards in order. Each card decides the controls and says when it is finished.
+const SLOTS=5;
+const probeWall=(L,W,c)=>{let d=99;for(const b of[...L.solid,...W])if(b[0]>=c.x+CW-.05&&c.y<b[1]+b[3]-.2&&c.y+CH>b[1])d=Math.min(d,b[0]-c.x-CW);return d};
+const probeEdge=(L,W,c)=>{const all=[...L.solid,...W];for(let d=0;d<6;d+=.1){const x=c.x+CW+d;if(!all.some(b=>x>=b[0]&&x<=b[0]+b[2]&&b[1]+b[3]>c.y-.5&&b[1]<c.y+.3))return d}return 99};
+const CARDS={
+  edge:{name:'Drive to the edge',say:'Looking for an edge',run:(L,W,c)=>({dir:1,done:c.ground&&probeEdge(L,W,c)<.2})},
+  wall:{name:'Drive to the wall',say:'Looking for a wall',run:(L,W,c)=>{const d=probeWall(L,W,c);return{dir:c.vx<Math.min(MAXV,Math.max(.6,d*3))?1:-1,done:d<.12}}},
+  jump:{name:'Long jump',say:'Long jump!',run:(L,W,c,b)=>({dir:1,up:!b.fell,done:land(c,b)})},
+  hop:{name:'Short hop',say:'Hop!',run:(L,W,c,b)=>({dir:1,up:b.t<.2,done:land(c,b)})},
+  climb:{name:'Climb',say:'Going up!',run:(L,W,c,b)=>({dir:b.air&&c.vy<2?1:0,up:!b.fell,done:land(c,b)})},
+  stop:{name:'Stop',say:'Stopping',run:(L,W,c)=>({dir:Math.abs(c.vx)<.5?0:-Math.sign(c.vx),done:Math.abs(c.vx)<.5})},
+  wreck:{name:'Wreck yourself',say:'If you say so',run:()=>({dir:0,wreck:true})}
+};
+// jumps finish on touchdown
+function land(c,b){if(!c.ground)b.air=true;if(b.air&&c.fuel<=0)b.fell=true;return b.air&&c.ground}
+const newBot=prog=>({prog:[...prog],i:0,t:0,air:false,fell:false,still:0,life:0});
+// One tick of thinking and driving. With no cards left, a bot simply drives toward the light.
+function think(L,W,c,b){const k=b.prog[b.i];let o=k?CARDS[k].run(L,W,c,b):{dir:1};
+  if(o.done){b.i++;b.t=0;b.air=b.fell=false;return think(L,W,c,b)}
+  if(o.wreck)return'crash';b.t+=DT;b.life+=DT;const x=c.x,y=c.y,r=step(L,W,c,o.dir,!!o.up);
+  b.still=Math.abs(c.x-x)+Math.abs(c.y-y)<.004?b.still+DT:0;
+  return r||(b.still>1||b.life>14||c.x>=L.w-.1?'stuck':'')}
+// CORE-END
+const $=q=>document.querySelector(q),cv=$('#cv'),cx=cv.getContext('2d');
+const PAL=['#e4572e','#2e86ab','#f2b632','#5b8e55','#8d5a97','#e27396','#3c6e71','#d98032','#4f5d9c','#b23a48'];
+let li=0,L,bot=null,prog=[],car,wrecks=[],drop=null,state='plan',parts=[],shake=0,best={},ac;
+const used=()=>wrecks.length+(drop?1:0)+1;
+function beep(f,to,d,type='square',v=.04){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function info(){$('#info b').textContent=`${li+1}. ${L.name}`;$('#info span').textContent=`Car ${Math.min(used(),L.cars)} of ${L.cars}. ${L.tip}`}
+function load(i){li=i;L=LEVELS[i];wrecks=[];drop=null;parts=[];state='plan';prog=[];bot=null;car=newCar(L);$('#msg').hidden=true;info();ui()}
+function undo(){if(state==='win')return;if(state==='run'&&!drop){stop();return}if(drop)drop=null;else wrecks.pop();plan();$('#msg').hidden=true}
+function plan(){state='plan';bot=null;car=newCar(L);info();ui()}
+function stop(){if(state==='run'&&!drop)plan()}
+function go(){if(state!=='plan')return;state='run';bot=newBot(prog);car=newCar(L);beep(300,600,.12,'triangle');ui()}
+function ui(){const run=state!=='plan',P=$('#prog'),C=$('#cards');P.innerHTML='';C.innerHTML='';
+  for(let i=0;i<SLOTS;i++){const k=prog[i];if(!k){const e=document.createElement('i');e.textContent=i===prog.length?'Pick a card':'Empty';P.append(e);continue}
+    const b=document.createElement('button');b.textContent=`${i+1}. ${CARDS[k].name}`;b.title='Remove';b.disabled=run;b.className=bot?(i===bot.i?'now':i<bot.i?'past':''):'';b.onclick=()=>{prog.splice(i,1);ui()};P.append(b)}
+  const g=document.createElement('button');g.id='go';g.textContent=run?'Stop':'Go';g.className=run?'on':'';g.onclick=()=>state==='run'?stop():go();P.append(g);
+  for(const k in CARDS){const b=document.createElement('button');b.textContent='+ '+CARDS[k].name;b.disabled=run||prog.length>=SLOTS;b.onclick=()=>{prog.push(k);beep(400+prog.length*60,500+prog.length*60,.05,'triangle');ui()};C.append(b)}}
+function say(t,b,fn){const m=$('#msg');m.innerHTML=`<div>${t}</div><button>${b} (Enter)</button>`;m.hidden=false;m.querySelector('button').onclick=fn}
+function boom(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=Math.random()*9;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v+3,t:.7,c:['#ff7b32','#ffd166','#4a3540'][i%3]})}}
+function wreck(){if(drop)return;const end=settle(L,wrecks,car);
+  if(end[0]<L.start+CW&&end[0]+CW>L.start-CW&&end[1]<CH){plan();$('#info span').textContent='That car never left the start, so it was towed away. Try other cards.';return}
+  boom(car.x+CW/2,car.y+CH/2,26);shake=10;beep(170,40,.35);drop={x:car.x,y:car.y,vy:0,end};car=null}
+function win(){state='win';ui();const n=used();best[li]=Math.min(best[li]||99,n);beep(520,1040,.35,'triangle',.07);const last=li===LEVELS.length-1;
+  say(`<b>Made it with ${n} car${n>1?'s':''}</b><br>Your best: ${best[li]}`,last?'Play again from level 1':'Next level',()=>load(last?0:li+1))}
+function update(){
+  if(state!=='run')return;
+  if(drop){drop.vy-=30*DT;drop.y+=drop.vy*DT;if(drop.y<=drop.end[1]){wrecks.push(drop.end);boom(drop.end[0]+CW/2,drop.end[1],8);beep(90,45,.12);drop=null;shake=Math.max(shake,4);
+      if(wrecks.length>=L.cars){state='lose';say('Out of cars','Undo the last one',undo)}else plan()}return}
+  const at=bot.i,r=think(L,wrecks,car,bot);if(bot.i!==at)ui();
+  if(car.burn&&Math.random()<.7)parts.push({x:car.x+CW*(.25+Math.random()*.5),y:car.y,vx:(Math.random()-.5)*2,vy:-6,t:.25,c:'#ff9a3c'});
+  if(r==='goal')win();else if(r)wreck()}
+let W,H,S,OX,OY;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+const X=x=>OX+x*S,Y=y=>OY-y*S;
+function body(x,y,col,dead,tilt=0){cx.save();cx.translate(X(x+CW/2),Y(y+CH/2));cx.rotate(tilt);const u=S*CW/2,h=S*CH/2;
+  cx.fillStyle=col;cx.beginPath();cx.moveTo(-u,h*.7);cx.lineTo(-u,-h*.1);cx.lineTo(-u*.5,-h);cx.lineTo(u*.3,-h);cx.lineTo(u*.62,-h*.15);cx.lineTo(u,0);cx.lineTo(u,h*.7);cx.fill();
+  cx.fillStyle=dead?'#2c2228':'#dff3ff';cx.fillRect(-u*.42,-h*.78,u*.34,h*.6);cx.fillRect(0,-h*.78,u*.26,h*.6);
+  if(dead){cx.strokeStyle='#33202b';cx.lineWidth=2;cx.beginPath();cx.moveTo(-u*.8,h*.1);cx.lineTo(-u*.3,h*.45);cx.lineTo(u*.1,h*.05);cx.lineTo(u*.7,h*.5);cx.stroke()}
+  cx.fillStyle='#33202b';for(const w of[-.55,.55]){cx.beginPath();cx.arc(w*u,h*.68,h*.36,0,7);cx.fill()}cx.restore()}
+function draw(){const T=H-$('#panel').offsetHeight;S=Math.min(W/L.w,T/14);OX=(W-L.w*S)/2;OY=T*.74;const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ffe3b8');g.addColorStop(1,'#ef9f7e');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.save();if(shake>.4){cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.86}
+  const[gx,gy]=L.goal,p=1+Math.sin(performance.now()/250)*.08;for(const[r,c]of[[1.9,'#fff6'],[1.3,'#fffa'],[.7,'#fff']]){cx.fillStyle=c;cx.beginPath();cx.arc(X(gx),Y(gy),r*S*p,0,7);cx.fill()}
+  for(const[x,y,w,h]of L.solid){const l=x<=-3?-OX/S-1:x,r=x+w>L.w?L.w+OX/S+1:x+w;cx.fillStyle='#6b4a5a';cx.fillRect(X(l),Y(y+h),(r-l)*S,h*S+(y<=-8?H:0));cx.fillStyle='#8f6a78';cx.fillRect(X(l),Y(y+h),(r-l)*S,.18*S)}
+  cx.fillStyle='#d7263d';for(const[x,y,w,h]of L.spikes)for(let i=0;i<w*2;i++){cx.beginPath();cx.moveTo(X(x+i/2),Y(y));cx.lineTo(X(x+i/2+.25),Y(y+h));cx.lineTo(X(x+i/2+.5),Y(y));cx.fill()}
+  wrecks.forEach((w,i)=>body(w[0],w[1],PAL[i%10],true));if(drop)body(drop.x,drop.y,PAL[wrecks.length%10],true,Math.sin(drop.y*2)*.3);
+  if(car){body(car.x,car.y,PAL[wrecks.length%10],false,car.ground?0:Math.max(-.25,Math.min(.25,-car.vy*.02*Math.sign(car.vx||1))));cx.fillStyle='#33202b55';cx.fillRect(X(car.x),Y(car.y+CH+.45),CW*S,5);cx.fillStyle='#ff7b32';cx.fillRect(X(car.x),Y(car.y+CH+.45),CW*S*Math.max(0,car.fuel/FUEL),5)}
+  if(car&&state==='run'){ // the bot's sensors, and what it is thinking
+    const x=car.x+CW,y=car.y+CH/2,w=Math.min(8,probeWall(L,wrecks,car)),e=probeEdge(L,wrecks,car);cx.strokeStyle='#d7263d99';cx.lineWidth=2;cx.setLineDash([5,5]);cx.beginPath();cx.moveTo(X(x),Y(y));cx.lineTo(X(x+w),Y(y));if(e<6&&car.ground){cx.moveTo(X(x),Y(y));cx.lineTo(X(x+e),Y(car.y-.5))}cx.stroke();cx.setLineDash([]);
+    const k=bot.prog[bot.i],t=k?CARDS[k].say:'Off to the light';cx.font='600 14px "Segoe UI",sans-serif';const tw=cx.measureText(t).width+18,tx=Math.max(4,Math.min(W-tw-4,X(car.x+CW/2)-tw/2)),ty=Y(car.y+CH+.8)-26;cx.fillStyle='#fff';cx.beginPath();cx.roundRect(tx,ty,tw,25,7);cx.fill();cx.fillStyle='#33202b';cx.fillText(t,tx+9,ty+17)}
+  parts=parts.filter(p=>(p.t-=DT)>0);for(const p of parts){p.x+=p.vx*DT;p.y+=p.vy*DT;p.vy-=12*DT;cx.globalAlpha=Math.min(1,p.t*3);cx.fillStyle=p.c;cx.fillRect(X(p.x)-3,Y(p.y)-3,6,6)}cx.globalAlpha=1;cx.restore()}
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Enter'&&e.target.tagName!=='BUTTON'){if(!$('#msg').hidden)$('#msg button').click();else go()}if(e.code==='Escape')stop();if(e.code==='KeyZ')undo();if(e.code==='KeyR')load(li);const n='1234567'.indexOf(e.key);if(n>=0&&e.key&&state==='plan'&&prog.length<SLOTS){prog.push(Object.keys(CARDS)[n]);ui()}});
+$('#undo').onclick=e=>{undo();e.target.blur()};$('#again').onclick=e=>{load(li);e.target.blur()};
+let last=0,acc=0;function frame(t){acc+=Math.max(0,Math.min(.05,(t-last)/1000));last=t;while(acc>=DT){update();acc-=DT}draw();requestAnimationFrame(frame)}
+addEventListener('resize',size);size();load(0);requestAnimationFrame(frame);
+</script></body></html>
