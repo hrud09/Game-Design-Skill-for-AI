@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Clash Royale: Player Experience Analysis</title>
+<link rel="stylesheet" href="../_Template/style.css">
+<style>
+.cover{padding:0;background:#17242a;color:#fff;display:block}
+.cover img{position:absolute;left:0;top:0;height:210mm;width:166mm;object-fit:cover;object-position:50% 20%}
+.cover .panel{position:absolute;right:0;top:0;bottom:0;width:131mm;background:#17242a;padding:26mm 14mm 14mm;display:flex;flex-direction:column}
+.cover h1{font-size:44pt}
+.log td{height:12.6mm}
+.end{margin-bottom:5mm}
+</style></head><body>
+
+<section class="p cover">
+<img src="screenshots/rocket-finish.jpg" alt="">
+<div class="panel"><h1>Clash Royale</h1>
+<p style="font-size:17pt;line-height:1.3;margin-top:4mm">How it makes the player feel, moment by moment</p>
+<p style="margin-top:16mm;font-size:15pt;line-height:1.45">The feeling in one sentence:</p>
+<p class="big" style="font-size:21pt;line-height:1.25;color:#ffd23f;margin-top:3mm">You feel the pressure of a real rival, and three minutes later you feel like a genius or like you were robbed.</p>
+<p style="margin-top:auto;font-size:10pt;color:#c4d0d0">Player experience analysis, December 2026.<br>Cover image: official Google Play screenshot, around 2021. A Rocket flies at a king with 311 health left.</p></div>
+</section>
+
+<section class="p"><div><h2>What Clash Royale is</h2>
+<p class="lead">A free phone game where two people fight live. You drop cards onto a small battlefield to destroy the other player's towers.</p></div>
+<svg viewBox="0 0 1000 232" style="width:100%">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c2a2e"/></marker></defs>
+<g fill="none" stroke="#1c2a2e" stroke-width="2.5"><path d="M184 75H209" marker-end="url(#a)"/><path d="M388 75H413" marker-end="url(#a)"/><path d="M592 75H617" marker-end="url(#a)"/><path d="M796 75H821" marker-end="url(#a)"/><path d="M906 132V190H94V136" marker-end="url(#a)"/></g>
+<g><rect x="4" y="20" width="180" height="110" rx="8" fill="#24463c"/><rect x="211" y="20" width="177" height="110" rx="8" fill="#0068ba"/><rect x="415" y="20" width="177" height="110" rx="8" fill="#c0322b"/><rect x="619" y="20" width="177" height="110" rx="8" fill="#8f5600"/><rect x="823" y="20" width="173" height="110" rx="8" fill="#17242a"/></g>
+<g fill="#fff" text-anchor="middle" font-size="21" font-weight="700"><text x="94" y="65">Build</text><text x="299" y="65">Battle</text><text x="503" y="65">Win or lose</text><text x="707" y="65">Collect</text><text x="909" y="65">Upgrade</text></g>
+<g fill="#fff" text-anchor="middle" font-size="14.5"><text x="94" y="92">a deck of 8 cards</text><text x="299" y="92">a live player, 3 minutes</text><text x="503" y="92">trophies go up or down</text><text x="707" y="92">cards and gold</text><text x="909" y="92">to hit harder</text></g>
+<text x="500" y="218" text-anchor="middle" font-size="16" fill="#1c2a2e">Tougher rivals are waiting, so you want a better deck</text></svg>
+<div class="row"><div class="col" style="flex:1"><h3>How a match is won</h3><p>Destroy the enemy King Tower, or destroy more towers before 3 minutes run out. If it's level, 2 more minutes are added and the next tower wins. If nobody breaks one, the player with the weakest tower loses [1].</p>
+<h3>Why it counts as a hit</h3><p>Players have spent an estimated $4.9 billion since 2016. After nine years, 2025 spending rose 149% [2]. Google Play lists over 500 million downloads [3].</p></div>
+<div class="col" style="flex:1"><h3>How to read this analysis</h3>
+<p><span class="tag rep">Reported</span> A player, reviewer or the developer said it.</p>
+<p><span class="tag inf">Inferred</span> I worked it out from the design.</p>
+<p>I have not played Clash Royale. Test these feelings against your own with the play log on page 18.</p><p>Every picture labelled as a screenshot is real. Many come from older store pages, so I give the year. Drawn diagrams are mine.</p></div></div>
+<div class="foot"><span>Clash Royale</span><span>2</span></div></section>
+
+<section class="p"><div><h2>Reading the screen</h2><p class="lead">A real one-on-one battle, 48 seconds in. You are blue, at the bottom.</p></div>
+<div class="row"><div style="flex:0 0 66mm"><div class="shot"><img src="screenshots/battle-waiting-elixir.jpg" alt="A 1v1 battle">
+<span class="n" style="left:78%;top:3%">1</span><span class="n" style="left:3%;top:18%">2</span><span class="n" style="left:103%;top:42%">3</span><span class="n" style="left:63%;top:45.5%">4</span><span class="n" style="left:101%;top:91%">5</span><span class="n" style="left:62%;top:98%">6</span></div><p class="cap">Official App Store screenshot, 2020.</p></div>
+<div class="col" style="flex:1;gap:4.5mm">
+<div class="item"><span class="k">1</span><p><b>The clock.</b> A match is short, and you always know how short.</p></div>
+<div class="item"><span class="k">2</span><p><b>Enemy towers.</b> The side towers guard two lanes. The king sits in the middle. Numbers show the health left.</p></div>
+<div class="item"><span class="k">3</span><p><b>Crowns.</b> One for each tower destroyed. Here it's 0 to 0.</p></div>
+<div class="item"><span class="k">4</span><p><b>The fight.</b> Troops walk and attack by themselves. Your only move is to choose a card and where it lands.</p></div>
+<div class="item"><span class="k">5</span><p><b>Your hand.</b> Four of your eight cards. The next one is shown at the left.</p></div>
+<div class="item"><span class="k">6</span><p><b>Elixir.</b> The pink bar pays for cards. It refills by itself and stops at 10.</p></div>
+<div style="border-top:.4mm solid var(--line);padding-top:4mm"><h3>What's going on</h3><p>Blue has just paid 4 elixir for a troop behind their king. You can see the small “-4”. Only 3 elixir is left, and two of the four cards have turned grey because they cost too much. An enemy rider is running at the left tower. Blue must answer it with something cheap.</p></div></div></div>
+<div class="foot"><span>Clash Royale</span><span>3</span></div></section>
+
+<section class="p"><div><h2>The one rule behind every feeling</h2><p class="lead">Both players earn elixir at the same speed. You win by making yours do more.</p></div>
+<svg viewBox="0 0 1000 330" style="width:100%">
+<g font-size="19" font-weight="700" fill="#1c2a2e"><text x="0" y="58">Enemy spends</text><text x="0" y="158">You spend</text><text x="0" y="258">You gain</text></g>
+<g font-size="15" fill="#4d5f63"><text x="0" y="82">Barbarians 5 + Minion Horde 5</text><text x="0" y="182">Fireball 4</text><text x="0" y="282">6 extra elixir to attack with</text></g>
+<g fill="#c0322b" id="r"><circle cx="350" cy="62" r="24"/><circle cx="412" cy="62" r="24"/><circle cx="474" cy="62" r="24"/><circle cx="536" cy="62" r="24"/><circle cx="598" cy="62" r="24"/><circle cx="660" cy="62" r="24"/><circle cx="722" cy="62" r="24"/><circle cx="784" cy="62" r="24"/><circle cx="846" cy="62" r="24"/><circle cx="908" cy="62" r="24"/></g>
+<g fill="#0068ba"><circle cx="350" cy="162" r="24"/><circle cx="412" cy="162" r="24"/><circle cx="474" cy="162" r="24"/><circle cx="536" cy="162" r="24"/></g>
+<g fill="#b86e00"><circle cx="598" cy="262" r="24"/><circle cx="660" cy="262" r="24"/><circle cx="722" cy="262" r="24"/><circle cx="784" cy="262" r="24"/><circle cx="846" cy="262" r="24"/><circle cx="908" cy="262" r="24"/></g>
+<path d="M567 125V310" stroke="#1c2a2e" stroke-width="2" stroke-dasharray="6 6"/></svg>
+<div class="row" style="flex:none"><div style="flex:1"><h3>What the player learns</h3><p>Players call this a <b>positive elixir trade</b>. Every card has a price printed on it, so even a small defence can feel like a clever bargain.</p></div>
+<div style="flex:1"><h3>Why it creates tension</h3><p>You see every card your rival plays, but their elixir bar is hidden. If you count well, you know when they can't defend. <span class="tag inf">Inferred</span></p></div></div>
+<p class="cap" style="margin-top:auto;margin-bottom:4mm">My diagram of an example in a player's guide from 2023 [4]. It assumes the Fireball clears every troop. Card costs can change.</p>
+<div class="foot"><span>Clash Royale</span><span>4</span></div></section>
+
+<section class="p"><div><h2>Moment 1: the first battle</h2></div>
+<div class="row"><div class="col" style="flex:0 0 128mm"><div><div class="shot"><img src="screenshots/hand-ready-crop.jpg" alt="Four cards ready to play"><span class="n" style="left:28%;top:12%">1</span><span class="n" style="left:92%;top:88%">2</span></div><p class="cap">Close-up of an official Google Play screenshot, 2019.</p></div>
+<div class="feel"><b>“Oh, I get it. I can do this!”</b>Confidence and excitement</div>
+<div class="item"><span class="k">1</span><p>Big pictures and one number each. You pick a card and drop it.</p></div>
+<div class="item"><span class="k">2</span><p>The bar shows 6 elixir. Every card in this hand costs 5 or less, so any one of them can be played.</p></div></div>
+<div class="col" style="flex:1"><div><div class="shot" style="width:104mm"><img src="screenshots/deck-2016.jpg" alt="An eight-card deck"><span class="n" style="left:97%;top:3%">3</span></div><p class="cap">Official Google Play screenshot, 2016.</p></div>
+<div class="item"><span class="k">3</span><p>A whole deck is just eight cards. That's small enough to hold in your head, and small enough to feel like <i>your</i> deck.</p></div></div></div>
+<div class="row end" style="flex:none"><p style="flex:1"><b>Design cause:</b> there is almost nothing to control. One game blogger points out that tapping is the only physical skill, which makes it easy to enter while the choices stay deep [5]. <span class="tag rep">Reported</span></p><p style="flex:1"><b>Use it yourself:</b> make the action simple and the <i>decision</i> hard. Then new players can act at once, and experts still have something to master.</p></div>
+<div class="foot"><span>Clash Royale</span><span>5</span></div></section>
+
+<section class="p"><div><h2>Moment 2: waiting for elixir</h2></div>
+<div class="row"><div class="col" style="flex:0 0 172mm"><div><div class="shot"><img src="screenshots/hand-waiting-crop.jpg" alt="Two cards are greyed out"><span class="n" style="left:50%;top:5%">1</span><span class="n" style="left:97%;top:86%">2</span></div><p class="cap">Close-up of the battle on page 3. Official App Store screenshot, 2020.</p></div>
+<div class="item"><span class="k">1</span><p><b>Grey means “not yet”.</b> The 5-cost and 4-cost cards can't be played with 3 elixir. The game says so without a single word.</p></div>
+<div class="item"><span class="k">2</span><p><b>The empty part of the bar</b> is how much patience you still need.</p></div></div>
+<div class="col" style="flex:1"><div class="feel"><b>“Come on, come on…”</b>Impatience and exposure</div>
+<p>One elixir takes roughly 2.8 seconds to arrive at normal speed [6]. That is short, but an enemy is running at you.</p>
+<h3>The dilemma</h3><p><b>Spend now</b> and you may have nothing left when the real attack comes.</p><p><b>Wait</b> and you may reach 10, where every extra drop is wasted.</p></div></div>
+<div class="row end" style="flex:none"><p style="flex:1"><b>Design cause:</b> elixir is a <b>source</b> that never stops and cards are the <b>drain</b> (Adams &amp; Dormans). The limit of 10 works as a <b>balancing loop</b>: a Game Informer reviewer noticed that it forces players to act [7]. <span class="tag rep">Reported</span></p><p style="flex:1"><b>Use it yourself:</b> to stop players hiding and hoarding, let a resource refill for free but cap it. Doing nothing then has a cost everyone can see.</p></div>
+<div class="foot"><span>Clash Royale</span><span>6</span></div></section>
+
+<section class="p"><div><h2>Moment 3: the perfect answer</h2></div>
+<div class="row"><div style="flex:0 0 84mm"><div class="shot"><img src="screenshots/battle-fireball.jpg" alt="A fireball about to land"><span class="n" style="left:57%;top:29%">1</span><span class="n" style="left:90%;top:13%">2</span><span class="n" style="left:63%;top:44%">3</span><span class="n" style="left:99%;top:56%">4</span></div><p class="cap">Official Google Play screenshot, around 2021.</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“Got you!”</b>Cleverness and control</div>
+<div class="item"><span class="k">1</span><p>A fireball is in the air. For a moment nobody can stop it.</p></div>
+<div class="item"><span class="k">2</span><p>It's heading for a group of enemy troops <i>and</i> a tower with 954 health. One card, two targets.</p></div>
+<div class="item"><span class="k">3</span><p>The enemy giant is almost dead. Its health bar is nearly empty before it reaches a tower.</p></div>
+<div class="item"><span class="k">4</span><p>Blue already leads 1 to 0. This hit could end the argument.</p></div>
+<p><b>Everything should feel too strong.</b> Designer Stefan Engblom said the team wants every card to feel overpowered, and to have its own moment to shine [8]. <span class="tag rep">Intent reported</span></p>
+<p><b>Why that works:</b> if every card has an answer, each can be thrilling to use without being unbeatable. Finding the answer is the pattern you learn (Koster). <span class="tag inf">Inferred</span></p>
+<p><b>Meaningful play (Salen &amp; Zimmerman):</b> the result is easy to see, and it changes what you can afford next.</p></div></div>
+<div class="foot"><span>Clash Royale</span><span>7</span></div></section>
+
+<section class="p"><div><h2>Moment 4: the final minute</h2><p class="lead">The game doesn't just run out of time. It speeds up.</p></div>
+<svg viewBox="0 0 1000 335" style="width:100%">
+<g><rect x="70" y="205" width="360" height="65" fill="#24463c"/><rect x="434" y="140" width="176" height="130" fill="#0068ba"/><rect x="630" y="140" width="176" height="130" fill="#8f5600"/><rect x="810" y="75" width="176" height="195" fill="#c0322b"/></g>
+<path d="M66 270H990" stroke="#1c2a2e" stroke-width="2"/><path d="M620 40V300" stroke="#1c2a2e" stroke-width="2" stroke-dasharray="6 6"/>
+<g fill="#fff" font-weight="700" text-anchor="middle" font-size="26"><text x="250" y="247">1× elixir</text><text x="522" y="215">2×</text><text x="718" y="215">2×</text><text x="898" y="185">3×</text></g>
+<g fill="#1c2a2e" font-size="16" text-anchor="middle"><text x="70" y="294">0:00</text><text x="432" y="294">2:00</text><text x="590" y="294">3:00</text><text x="808" y="294">4:00</text><text x="980" y="294">5:00</text><text x="340" y="325" font-weight="700">Normal time</text><text x="808" y="325" font-weight="700">Overtime: next tower wins</text></g>
+<text x="250" y="180" font-size="16" text-anchor="middle" fill="#1c2a2e">Plan, test, save up</text><text x="522" y="118" font-size="16" text-anchor="middle" fill="#1c2a2e">Scramble</text><text x="718" y="118" font-size="16" text-anchor="middle" fill="#1c2a2e">One mistake</text><text x="898" y="55" font-size="16" text-anchor="middle" fill="#1c2a2e">Chaos</text></svg>
+<p class="cap">My diagram, using the timing given by Wikipedia [1].</p>
+<div class="row"><div class="feel" style="flex:0 0 76mm;align-self:flex-start"><b>“Go, go, GO!”</b>Panic, thrill and hope</div>
+<div style="flex:1"><h3>The last minute is a second match</h3><p>At double speed, the final minute pays out as much elixir as the first <i>two</i> minutes together. A losing player still has a real chance, and a winning player can't relax.</p></div>
+<div style="flex:1"><h3>What a reviewer felt</h3><p>Pocket Gamer's reviewer called matches nail-biting, and described the last minute as a frantic scramble that can undo earlier damage [9]. <span class="tag rep">Reported</span></p></div></div>
+<p class="end"><b>Use it yourself:</b> to keep hope alive, raise the <i>pace</i> near the end instead of handing the loser free help. Both players get the same boost, so it still feels fair.</p>
+<div class="foot"><span>Clash Royale</span><span>8</span></div></section>
+
+<section class="p"><div><h2>Moment 5: one shot from the end</h2></div>
+<div class="row"><div style="flex:0 0 102mm"><div class="shot"><img src="screenshots/rocket-finish.jpg" alt="A rocket flies at the enemy king"><span class="n" style="left:35%;top:8%">1</span><span class="n" style="left:62%;top:38%">2</span><span class="n" style="left:86%;top:53%">3</span><span class="n" style="left:31%;top:89%">4</span></div><p class="cap">Official Google Play screenshot, around 2021. This is a two-against-two battle. The advertising banner was cropped off.</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“Please land. Please land.”</b>Held breath, then joy or despair</div>
+<div class="item"><span class="k">1</span><p>The enemy king has <b>311</b> health left. Its bar is almost empty.</p></div>
+<div class="item"><span class="k">2</span><p>The Rocket is already flying. The choice is made, and now everyone can only watch.</p></div>
+<div class="item"><span class="k">3</span><p>The score is <b>2 to 2</b>. All the side towers are rubble, so only the kings remain.</p></div>
+<div class="item"><span class="k">4</span><p>Blue's own king is damaged too, at 1,856. This could have gone either way.</p></div>
+<p><b>Design cause:</b> the Rocket is slow. Its flight stretches one instant into a few seconds of suspense, for the player who fired it and for the one watching it come. <span class="tag inf">Inferred</span></p>
+<p><b>Game feel (Swink):</b> the long trail of fire and smoke puts the loudest <b>polish</b> on the moment that decides the match.</p>
+<p><b>Use it yourself:</b> let players see a big result coming before it arrives.</p></div></div>
+<div class="foot"><span>Clash Royale</span><span>9</span></div></section>
+
+<section class="p"><div><h2>Moment 6: the laughing king</h2></div>
+<div class="row"><div style="flex:0 0 100mm"><div class="shot"><img src="screenshots/emotes-2v2.jpg" alt="Kings using emotes"><span class="n" style="left:15%;top:6%">1</span><span class="n" style="left:50%;top:78%">2</span></div><p class="cap">Official Google Play screenshot, 2019.</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“Stop LAUGHING at me!”</b>Rage, or wicked delight</div>
+<div class="item"><span class="k">1</span><p>The red king laughs. After a bad mistake, this can hurt more than losing the tower.</p></div>
+<div class="item"><span class="k">2</span><p>Two blue teammates share a thumbs up. The same tool can also be friendly.</p></div>
+<h3>Supercell kept it on purpose, at first</h3>
+<p><b>June 2016:</b> many players asked for a mute button. Supercell refused. It said strong emotions are central to the game, and that emotes remind you a real human is on the other side [10]. <span class="tag rep">Intent reported</span></p>
+<p><b>September 2016:</b> about three months later, a mute button arrived anyway [11].</p>
+<p><b>Relatedness (Sylvester):</b> a few cartoon faces turn a stranger into a rival. No chat is needed, so there is no language barrier and less room for abuse. <span class="tag inf">Inferred</span></p>
+<p><b>Use it yourself:</b> strong feelings between players are powerful. Always give each player a way to switch them off.</p></div></div>
+<div class="foot"><span>Clash Royale</span><span>10</span></div></section>
+
+<section class="p"><div><h2>Moment 7: losing, and pressing Battle again</h2></div>
+<div class="row"><div style="flex:0 0 63mm"><div class="shot"><img src="screenshots/low-tower-push.jpg" alt="Both players are close to losing"><span class="n" style="left:22%;top:12.5%">1</span><span class="n" style="left:30%;top:74%">2</span><span class="n" style="left:72%;top:87%">3</span></div><p class="cap">Official App Store screenshot, December 2026.</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“I nearly had it. One more.”</b>Sting, anger, then hunger</div>
+<div class="item"><span class="k">1</span><p>Red's side towers are nearly gone, at 682 and 399 health.</p></div>
+<div class="item"><span class="k">2</span><p>But blue has lost a tower, and a giant is at the door.</p></div>
+<div class="item"><span class="k">3</span><p>Blue's king is down to 1,150. Whoever loses this will remember how close it was.</p></div>
+<svg viewBox="0 0 700 150" style="width:100%"><g fill="none" stroke="#1c2a2e" stroke-width="2.5"><path d="M160 45H186" marker-end="url(#a)"/><path d="M342 45H368" marker-end="url(#a)"/><path d="M524 45H550" marker-end="url(#a)"/><path d="M620 86V126H80V92" marker-end="url(#a)"/></g><rect x="2" y="6" width="158" height="78" rx="8" fill="#c0322b"/><rect x="188" y="6" width="154" height="78" rx="8" fill="#17242a"/><rect x="370" y="6" width="154" height="78" rx="8" fill="#8f5600"/><rect x="552" y="6" width="146" height="78" rx="8" fill="#24463c"/>
+<g fill="#fff" text-anchor="middle"><g font-size="17" font-weight="700"><text x="81" y="40">Lose</text><text x="265" y="40">Trophies fall</text><text x="447" y="40">“Win them back”</text><text x="625" y="40">Battle</text></g><g font-size="13.5"><text x="81" y="63">by a tiny amount</text><text x="265" y="63">a loss you can count</text><text x="447" y="63">only 3 minutes</text><text x="625" y="63">one big button</text></g></g></svg>
+<p><b>A real spiral:</b> in 2016 a Game Informer writer fell from about 2,200 trophies to 1,700 in one night, mocked by a teary king emote. The writer still came back, and felt that crushing losses made the wins sweeter [12]. <span class="tag rep">Reported by one player</span></p>
+<p><b>Tension:</b> trophies make every match matter. They also make it hard to stop on a loss. <span class="tag inf">Inferred</span></p></div></div>
+<p class="cap end">I found no official image of a defeat screen, so the loop on this page is a diagram. Capture your own when you play.</p>
+<div class="foot"><span>Clash Royale</span><span>11</span></div></section>
+
+<section class="p"><div><h2>Moment 8: the reward</h2></div>
+<div class="row"><div style="flex:0 0 98mm"><div class="shot"><img src="screenshots/home-chests-2016.jpg" alt="The 2016 home screen with four chests"><span class="n" style="left:58%;top:71.5%">1</span><span class="n" style="left:32%;top:88%">2</span><span class="n" style="left:75%;top:5.5%">3</span></div><p class="cap">The home screen in February 2016. Player screenshot from a Game Developer article [13].</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“What's inside?”</b>Anticipation, then impatience</div>
+<div class="item"><span class="k">1</span><p>Win, and you get a chest. But it's locked for 3 or 8 hours, and there are only four spaces.</p></div>
+<div class="item"><span class="k">2</span><p>Open this one now for <b>17</b> gems…</p></div>
+<div class="item"><span class="k">3</span><p>…but the player owns only <b>10</b>. The offer sits just out of reach.</p></div>
+<table><tr><th style="width:21%">When</th><th>What changed</th><th style="width:33%">Likely feeling</th></tr>
+<tr><td>2016</td><td>Locked chests with timers</td><td>Suspense, but the game stops you</td></tr>
+<tr><td>April 2025</td><td>Timers removed. “Lucky Drops” replace chests [1]</td><td>Relief, instant surprise</td></tr>
+<tr><td>October 2025</td><td>Lucky Chests: 3 or 4 spins, with 4 free Magic ones a day [14]</td><td>A daily treat with a small gamble</td></tr></table>
+<p>In 2016 Game Informer's reviewer loved the battles but blamed the timers for spoiling them [7]. <span class="tag rep">Reported</span></p>
+<p><b>Use it yourself:</b> waiting can build excitement, but not if it blocks the fun part. Random rewards also need care, because they can lead people to overspend.</p></div></div>
+<div class="foot"><span>Clash Royale</span><span>12</span></div></section>
+
+<section class="p"><div><h2>Moment 9: hitting the level wall</h2></div>
+<div class="row"><div style="flex:0 0 65mm"><div class="shot"><img src="screenshots/arena-levels.jpg" alt="Red cards are higher level than blue cards"><span class="n" style="left:58%;top:27%">1</span><span class="n" style="left:32%;top:35%">2</span><span class="n" style="left:27%;top:13.5%">3</span><span class="n" style="left:27%;top:71%">4</span></div><p class="cap">Official App Store screenshot, December 2026. It isn't clear which game mode this is.</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“I played better and still lost.”</b>Unfairness and helplessness</div>
+<div class="row" style="flex:none"><div class="item" style="flex:1"><span class="k">1</span><p>Red's cannon is <b>level 10</b>.</p></div><div class="item" style="flex:1"><span class="k">2</span><p>Blue's knight is <b>level 7</b>.</p></div></div>
+<div class="row" style="flex:none"><div class="item" style="flex:1"><span class="k">3</span><p>Red's tower is level 9. Even damaged, it has <b>2,270</b> health.</p></div><div class="item" style="flex:1"><span class="k">4</span><p>Blue's tower is level 7. Its bar looks full at only <b>1,934</b>.</p></div></div>
+<p>The levels are printed above every unit. When you lose, the reason seems to be right there, and it isn't something you can fix by thinking harder. <span class="tag inf">Inferred</span></p>
+<h3>What players said</h3>
+<p>In 2016 one analyst called a match a “four minute emotional rollercoaster”, but found that it later felt random, and close to pay-to-win in higher ranks [15]. In 2019 another quit within hours of a season reset, after meeting players with stronger cards [16]. <span class="tag rep">Reported by two players</span></p>
+<h3>What the designer said</h3>
+<p>Engblom's view was “pay to progress”, not pay to win, because no paid boost can be used inside a battle [8]. <span class="tag rep">Reported</span></p>
+<p><b>The clash:</b> skill gives <b>competence</b> (Sylvester). Levels can take it away. The same upgrades that make growth exciting can make a loss feel bought.</p></div></div>
+<div class="foot"><span>Clash Royale</span><span>13</span></div></section>
+
+<section class="p"><div><h2>When Supercell got the feeling wrong</h2><p class="lead">In August 2026, two of the team explained in public which updates hurt players and why [17, 18].</p></div>
+<table><tr><th style="width:25%">The update</th><th style="width:27%">What it was meant to do</th><th style="width:25%">What players felt</th><th>Why</th></tr>
+<tr><td><b>Removing the Season Shop</b><br>March 2025</td><td>Spread rewards more widely. The shop mostly helped a small core of players.</td><td><span class="r">Betrayed</span></td><td>Something they relied on vanished with little warning.</td></tr>
+<tr><td><b>Level 16 and Heroes</b><br>November 2025</td><td>New goals for players who had finished everything.</td><td><span class="r">Cheated</span></td><td>They had reached the finish line, and it moved.</td></tr>
+<tr><td><b>C.H.A.O.S. mode</b><br>March 2026</td><td>A wild mode where you pick new powers during battle.</td><td><span class="b">Free to play around</span></td><td>It didn't depend on your past progress.</td></tr></table>
+<div class="row"><div style="flex:0 0 70mm"><div class="shot"><img src="screenshots/draft-choice.jpg" alt="Choosing between two cards" style="height:62mm;object-fit:cover;object-position:50% 47%"></div><p class="cap">Not C.H.A.O.S. mode. In this older event you choose cards just before the battle. Official Google Play screenshot, around 2021.</p></div>
+<div style="flex:1"><h3>What the team learned</h3><ul><li>Talk to the community before a big change.</li><li>Give a removed feature a proper goodbye.</li><li>Trust is slow to build and quick to break.</li><li>Players judge a new feature by how the last one treated them.</li></ul><p style="margin-top:2mm">In June 2026 Supercell promised no more card levels [17]. <span class="tag rep">Reported</span></p></div>
+<div style="flex:1"><h3>The key insight</h3><p style="font-size:15pt;line-height:1.35">Players don't only own cards. They own the <b>effort</b> behind them. Devalue the effort and you hurt the person.</p><p style="margin-top:2mm"><span class="tag inf">Inferred</span></p></div></div>
+<div class="foot"><span>Clash Royale. “Felt” is my one-word summary of the team's account.</span><span>14</span></div></section>
+
+<section class="p"><div><h2>The emotional shape of one match</h2><p class="lead">Small waves at first, then one long climb. Most of the feeling is packed into the last minute.</p></div>
+<svg viewBox="0 0 1000 400" style="width:100%">
+<rect x="500" y="20" width="230" height="320" fill="#e6ece8"/><rect x="730" y="20" width="180" height="320" fill="#f3dcd4"/>
+<path d="M60 340H990M60 340V20" stroke="#1c2a2e" stroke-width="2" fill="none"/>
+<path d="M60 300C100 295 125 285 150 260C175 235 190 235 210 265C230 290 260 285 285 245C310 200 330 190 350 225C370 260 400 265 430 225C455 190 480 170 510 180C540 190 560 130 590 115C620 105 640 150 665 125C690 95 710 85 735 90C770 95 800 60 840 42C870 32 885 40 895 60C910 130 930 240 985 270" fill="none" stroke="#c0322b" stroke-width="5"/>
+<g fill="#ffd23f" stroke="#17242a" stroke-width="2.5"><circle cx="172" cy="242" r="7"/><circle cx="328" cy="200" r="7"/><circle cx="590" cy="115" r="7"/><circle cx="855" cy="38" r="7"/></g>
+<g font-size="17" fill="#1c2a2e" text-anchor="middle" font-weight="700"><text x="280" y="366">First two minutes</text><text x="615" y="366">Final minute</text><text x="820" y="366">Overtime</text><text x="950" y="366">Result</text></g>
+<g font-size="15.5" fill="#1c2a2e"><text x="80" y="195">First test: what</text><text x="80" y="214">cards do they have?</text><text x="270" y="160">First big attack</text><text x="270" y="179">and defence</text><text x="520" y="62">Double elixir:</text><text x="520" y="81">it can still turn</text><text x="742" y="250">The next tower</text><text x="742" y="269">ends it</text><text x="925" y="100">Joy or</text><text x="925" y="119">fury</text></g>
+<text x="-180" y="42" transform="rotate(-90)" text-anchor="middle" font-size="17" fill="#1c2a2e">Tension</text></svg>
+<div class="row" style="flex:none"><p style="flex:1"><b>Flow (Schell):</b> the opening gives you time to read your rival. Pressure rises only after you understand the fight.</p><p style="flex:1"><b>The clever part:</b> the whole wave fits into five minutes. It's short enough to say “one more”, and strong enough to remember.</p></div>
+<p class="cap">My sketch of the design's rhythm, not measured player data. A match can end sooner. <span class="tag inf">Inferred</span></p>
+<div class="foot"><span>Clash Royale</span><span>15</span></div></section>
+
+<section class="p"><div><h2>Why the feelings work</h2></div>
+<div class="row" style="flex:none"><div style="flex:0 0 122mm"><h3>The player keeps climbing small “aha!” steps</h3>
+<svg viewBox="0 0 500 330" style="width:100%"><g><rect x="0" y="270" width="500" height="54" fill="#17242a"/><rect x="50" y="210" width="450" height="54" fill="#24463c"/><rect x="100" y="150" width="400" height="54" fill="#0068ba"/><rect x="150" y="90" width="350" height="54" fill="#8f5600"/><rect x="200" y="30" width="300" height="54" fill="#c0322b"/></g>
+<g fill="#fff" font-size="18"><text x="16" y="303">Troops attack towers</text><text x="66" y="243">Every card has an answer</text><text x="116" y="183">Cheap answers win elixir</text><text x="166" y="123">I can count their elixir</text><text x="216" y="63">I can predict their next card</text></g></svg>
+<p class="cap">Read from the bottom up. Based on Koster's idea that fun is learning patterns. The steps are my reading of the design.</p></div>
+<div class="col" style="flex:1"><div><h3>Uncertainty comes from a person</h3><p>Chance decides your opening hand, but after that the cards cycle in a fixed order you can track. The real unknown is the other player, who never becomes fully predictable.</p></div>
+<div><h3>Mistakes are quick and clear</h3><p>Drop the wrong card and you see the result within seconds. Three minutes later you can try again. Fast feedback makes learning feel possible.</p></div>
+<div><h3>All three motives are strong</h3><p><b>Competence:</b> you outplay a real person.<br><b>Autonomy:</b> your eight cards are your style.<br><b>Relatedness:</b> rivals, teammates and clans.<br>Levels weaken the first one, which is why they hurt so much.</p></div></div></div>
+<div class="feel" style="margin-top:auto;margin-bottom:6mm"><b>The most important mechanic</b>Elixir. One pink bar creates patience, bluffing, bargains and panic, and doubling it turns the last minute into a new fight.</div>
+<div class="foot"><span>Clash Royale. This page is my reasoning from the design.</span><span>16</span></div></section>
+
+<section class="p"><div><h2>Where it breaks, and what to take from it</h2></div>
+<table><tr><th style="width:27%">Problem</th><th style="width:21%">The player feels</th><th>Lesson for your games</th></tr>
+<tr><td>A rival has higher card levels</td><td>Robbed</td><td>Keep power equal where people compete. Sell looks and variety instead.</td></tr>
+<tr><td>A new top level is added</td><td>Back at the start</td><td>Add width (new ways to play), not only height (bigger numbers).</td></tr>
+<tr><td>A deck is countered from the first card</td><td>Helpless</td><td>Make sure a bad match-up is harder, never hopeless.</td></tr>
+<tr><td>Emotes arrive after a mistake</td><td>Humiliated</td><td>Allow strong social feelings, with an easy off switch.</td></tr>
+<tr><td>Losses cost trophies one after another</td><td>Trapped</td><td>Offer a place to play where nothing can be lost.</td></tr></table>
+<div class="row"><div style="flex:1"><h3>Adapt these</h3><ul><li>One simple action, with a hard decision behind it.</li><li>A free resource with a visible cap.</li><li>A faster final minute for both sides.</li><li>Big attacks that players can see coming.</li></ul></div>
+<div style="flex:1"><h3>The key lesson</h3><p style="font-size:16pt;line-height:1.35">Losing to a better player makes people want to learn. Losing to a bigger number makes people want to leave.</p></div></div>
+<div class="foot"><span>Clash Royale</span><span>17</span></div></section>
+
+<section class="p" style="gap:3.5mm"><div><h2>Your turn: play and compare</h2><p class="lead">Play ten battles without spending money. Write one word for each feeling and what caused it. Take a screenshot when a feeling is strong.</p></div>
+<table class="log"><tr><th style="width:25%">Moment</th><th style="width:25%">This analysis says</th><th style="width:20%">I felt</th><th>What caused it</th></tr>
+<tr><td>First battle</td><td>Confidence, excitement</td><td></td><td></td></tr><tr><td>Waiting for elixir</td><td>Impatience, exposure</td><td></td><td></td></tr><tr><td>A perfect answer</td><td>Cleverness, control</td><td></td><td></td></tr><tr><td>The final minute</td><td>Panic, thrill, hope</td><td></td><td></td></tr><tr><td>First laughing emote</td><td>Rage or delight</td><td></td><td></td></tr><tr><td>First close loss</td><td>Sting, then hunger</td><td></td><td></td></tr><tr><td>First level gap</td><td>Unfairness</td><td></td><td></td></tr></table>
+<div class="row" style="flex:none"><p style="flex:1"><b>Test the blame.</b> After every loss, write down who you blame: yourself, the rival, luck or levels. When does the answer make you want to stop?</p><p style="flex:1"><b>Make it on paper.</b> Give two friends eight cards with costs, and one elixir each turn. Double it for the last three turns. Do they lean forward?</p></div>
+<div class="foot"><span>Clash Royale</span><span>18</span></div></section>
+
+<section class="p" style="font-size:10.2pt;gap:3mm"><div><h2>Sources and image credits</h2></div>
+<div class="row"><div style="flex:1.25"><ol>
+<li><a href="https://en.wikipedia.org/wiki/Clash_Royale">Wikipedia: Clash Royale</a>. Rules, dates, chest timers.</li>
+<li><a href="https://www.pocketgamer.biz/clash-royale-celebrates-10-years-and-49bn-in-player-spending-after-resurgence">PocketGamer.biz, March 2026</a>. AppMagic estimates.</li>
+<li><a href="https://play.google.com/store/apps/details?id=com.supercell.clashroyale">Google Play listing</a>, December 2026.</li>
+<li><a href="https://www.chess.com/article/view/chess-players-guide-to-clash-royale">Chess.com: A Chess Player's Guide</a>, 2023.</li>
+<li><a href="https://www.gamedeveloper.com/design/24-competitive-ingredients-of-clash-royale">Game Developer blog: 24 Competitive Ingredients</a>, 2016.</li>
+<li>* Search excerpts from player guides. Supercell gives no exact figure that I found.</li>
+<li><a href="https://www.gameinformer.com/games/clash_royale/b/ios/archive/2016/03/09/an-epic-genre-mix-hamstrung-by-timers.aspx">Game Informer review</a>, 2016.</li>
+<li><a href="https://www.gamedeveloper.com/design/-i-clash-royale-i-s-card-balancing-guru-leans-less-on-metrics-more-on-design-intuition">Game Developer: interview with Stefan Engblom</a>, 2017.</li>
+<li><a href="https://www.pocketgamer.com/clash-royale/review/">Pocket Gamer review</a>, 2016.</li>
+<li><a href="https://ibtimes.co.in/clash-royale-supercell-will-not-mute-delete-emotes-despite-fan-requests-683110">IBTimes India</a>, June 2016. Reports a Supercell post.</li>
+<li><a href="https://www.pocketgamer.com/clash-royale/supercell-has-pulled-an-about-turn-and-added-a-mute-emotes-option-in-clash-royal">Pocket Gamer: mute option added</a>, September 2016.</li>
+<li><a href="https://www.gameinformer.com/b/features/archive/2016/06/02/from-rage-quitting-to-enjoying-a-game-more.aspx">Game Informer: How Rage Quitting Made A Game More Enjoyable</a>, 2016.</li>
+<li><a href="https://www.gamedeveloper.com/design/breaking-down-supercell-s-next-hit-clash-royale">Game Developer blog: Breaking Down Supercell's Next Hit</a>, 2016.</li>
+<li><a href="https://supercell.com/en/games/clashroyale/blog/release-notes/october-update-2025">Supercell: October Update 2025</a>.</li>
+<li><a href="https://www.gamedeveloper.com/design/5-reasons-why-you-want-to-quit-clash-royale">Game Developer blog: 5 Reasons Why You Want to Quit</a>, 2016.</li>
+<li><a href="https://www.gamedeveloper.com/design/why-i-uninstalled-clash-royale">Game Developer blog: Why I Uninstalled</a>, 2019.</li>
+<li><a href="https://pocketgamer.biz/we-killed-clash-royale-what-supercell-learned-from-failed-updates/">PocketGamer.biz: “We killed Clash Royale!”</a>, August 2026.</li>
+<li><a href="https://mobilegamer.biz/how-did-we-misjudge-this-so-badly-what-supercell-learned-from-its-fierce-clash-royale-community/">Mobilegamer.biz: the same talk</a>, August 2026.</li></ol></div>
+<div style="flex:1" class="col"><div><h3>Images</h3><p>Clash Royale and its images belong to Supercell. They are used here for private study and commentary. Ask the owner before publishing them elsewhere. This material is unofficial and is not endorsed by Supercell.</p>
+<p style="margin-top:2mm">Screenshots come from the current App Store page and from older App Store and Google Play pages saved by the Internet Archive. Years are the dates of those saved pages. Markers were added, and some banners were cropped.</p></div>
+<div><h3>Limits of this analysis</h3><ul><li>It is not based on hands-on play.</li><li>Marketing images are chosen, and possibly staged, to look exciting.</li><li>Many screenshots and most reviews are old. The game changes often, so check today's rules.</li><li>Player comments come from a few people, not a survey.</li><li>Imagined player thoughts are mine.</li><li>The fixed card order on page 16 is general knowledge, not from a source here.</li></ul></div>
+<div><h3>Design books behind the frameworks</h3><p>Schell, <i>The Art of Game Design</i>. Koster, <i>Theory of Fun</i>. Swink, <i>Game Feel</i>. Sylvester, <i>Designing Games</i>. Salen &amp; Zimmerman, <i>Rules of Play</i>. Adams &amp; Dormans, <i>Game Mechanics</i>.</p></div></div></div>
+<div class="foot"><span>* Not confirmed on the original page.</span><span>19</span></div></section>
+</body></html>
