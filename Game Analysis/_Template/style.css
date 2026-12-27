@@ -1,0 +1,24 @@
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1c2a2e;--soft:#4d5f63;--paper:#f5f7f4;--line:#cfd8d4;--blue:#0078d6;--red:#d93a32;--gold:#b86e00;--felt:#24463c;--night:#17242a}
+body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:12.5pt;line-height:1.42;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.p{width:297mm;height:210mm;padding:14mm 16mm 13mm;background:var(--paper);position:relative;overflow:hidden;break-after:page;display:flex;flex-direction:column;gap:5mm}
+.p:last-child{break-after:auto}
+h1,h2,h3,.big{font-family:Bahnschrift,"Segoe UI Semibold",sans-serif;line-height:1.1;font-weight:700}
+h2{font-size:27pt}h3{font-size:15pt;margin-bottom:1.5mm}
+.lead{font-size:14pt;color:var(--soft);max-width:235mm;margin-top:1.5mm}
+.row{display:flex;gap:8mm;flex:1;min-height:0}.col{display:flex;flex-direction:column;gap:4.5mm;min-width:0}
+.shot{position:relative;line-height:0}.shot img{width:100%;border-radius:2mm;display:block}
+figcaption,.cap{font-size:10pt;line-height:1.35;color:var(--soft);margin-top:1.5mm}
+.n{position:absolute;transform:translate(-50%,-50%)}
+.n,.k{width:7.5mm;height:7.5mm;border-radius:50%;background:#ffd23f;color:#17242a;font:700 12pt/7.5mm Bahnschrift,sans-serif;text-align:center;box-shadow:0 0 0 .6mm #17242a}
+.k{display:inline-block;flex:none}
+.item{display:flex;gap:3.5mm;align-items:flex-start}
+.feel{background:var(--night);color:#fff;padding:4.5mm 6mm;border-radius:2mm}.feel b{font:700 19pt/1.15 Bahnschrift,sans-serif;color:#ffd23f;display:block;margin-bottom:1mm}
+.tag{display:inline-block;font-size:9.5pt;font-weight:600;padding:.4mm 2.2mm;border-radius:1mm;line-height:1.4}
+.rep{background:#d5ebe1;color:#174b39}.inf{background:#e4e2f3;color:#3b3570}
+.foot{position:absolute;bottom:5mm;left:16mm;right:16mm;font-size:9pt;color:var(--soft);display:flex;justify-content:space-between}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:2.4mm 3mm;border-bottom:.3mm solid var(--line)}th{font-family:Bahnschrift,sans-serif;font-size:12pt;border-bottom:.6mm solid var(--ink)}
+ul,ol{padding-left:5.5mm}li{margin-bottom:1.6mm}
+.b{color:var(--blue);font-weight:700}.r{color:var(--red);font-weight:700}
+svg text{font-family:Bahnschrift,"Segoe UI",sans-serif}a{color:#005a9e}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Balatro: Player Experience Analysis</title>
+<link rel="stylesheet" href="../_Template/style.css">
+<style>
+.cover{padding:0;background:#17242a;color:#fff;display:block}
+.cover img{position:absolute;right:0;top:0;height:210mm;width:297mm;object-fit:cover;object-position:left}
+.cover .panel{position:absolute;right:0;top:0;bottom:0;width:122mm;background:#17242a;padding:26mm 14mm 14mm;display:flex;flex-direction:column}
+.cover h1{font-size:50pt}
+.seq{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm 5mm}
+.seq .cap{font-size:11.5pt;color:var(--ink);margin-top:1mm}
+.seq img{height:46mm;object-fit:cover}
+.log td{height:14.5mm}
+</style></head><body>
+
+<section class="p cover">
+<img src="screenshots/boss-the-eye-flames.jpg" alt="">
+<div class="panel"><h1>Balatro</h1>
+<p style="font-size:17pt;line-height:1.3;margin-top:4mm">How it makes the player feel, moment by moment</p>
+<p style="margin-top:16mm;font-size:15pt;line-height:1.45">The feeling in one sentence:</p>
+<p class="big" style="font-size:21pt;line-height:1.25;color:#ffd23f;margin-top:3mm">You feel like a clever cheat, turning ordinary poker into a machine that breaks its own scoring.</p>
+<p style="margin-top:auto;font-size:10pt;color:#c4d0d0">Player experience analysis, December 2026.<br>Cover image: official Steam screenshot of a boss fight.</p></div>
+</section>
+
+<section class="p"><div><h2>What Balatro is</h2>
+<p class="lead">A single-player card game. You play poker hands to reach a target score, then buy strange Jokers that make your hands score far more.</p></div>
+<svg viewBox="0 0 1000 232" style="width:100%">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1c2a2e"/></marker></defs>
+<g fill="none" stroke="#1c2a2e" stroke-width="2.5"><path d="M184 75H209" marker-end="url(#a)"/><path d="M388 75H413" marker-end="url(#a)"/><path d="M592 75H617" marker-end="url(#a)"/><path d="M796 75H821" marker-end="url(#a)"/><path d="M906 132V190H94V136" marker-end="url(#a)"/></g>
+<g stroke="none"><rect x="4" y="20" width="180" height="110" rx="8" fill="#24463c"/><rect x="211" y="20" width="177" height="110" rx="8" fill="#0078d6"/><rect x="415" y="20" width="177" height="110" rx="8" fill="#d93a32"/><rect x="619" y="20" width="177" height="110" rx="8" fill="#8f5600"/><rect x="823" y="20" width="173" height="110" rx="8" fill="#17242a"/></g>
+<g fill="#fff" text-anchor="middle" font-size="21" font-weight="700"><text x="94" y="65">Look</text><text x="299" y="65">Choose</text><text x="503" y="65">Watch</text><text x="707" y="65">Earn</text><text x="909" y="65">Shop</text></g>
+<g fill="#fff" text-anchor="middle" font-size="14.5"><text x="94" y="92">at your 8 cards</text><text x="299" y="92">play or discard</text><text x="503" y="92">the score climb</text><text x="707" y="92">money if you win</text><text x="909" y="92">for more power</text></g>
+<text x="500" y="218" text-anchor="middle" font-size="16" fill="#1c2a2e">The next target is higher, so you need a stronger machine</text></svg>
+<div class="row"><div class="col" style="flex:1"><h3>One full run</h3><p>A run has 8 levels, called <b>antes</b>. Each ante has 3 rounds, called <b>blinds</b>: Small, Big and Boss. Bosses add a rule that can hurt your plan. Miss a target and the whole run ends.</p>
+<h3>Why it counts as a hit</h3><p>Over 5 million copies sold by January 2025 [1], a Metacritic score of 90 [2], and three wins at The Game Awards 2024 [1, 3].</p></div>
+<div class="col" style="flex:1"><h3>How to read this analysis</h3>
+<p><span class="tag rep">Reported</span> A player, reviewer or the developer said it.</p>
+<p><span class="tag inf">Inferred</span> I worked it out from the design.</p>
+<p>I have not played Balatro. Test these feelings against your own with the play log on page 16.</p><p>Every picture labelled as a screenshot is real and comes from an official store page or trailer. Drawn diagrams are mine.</p></div></div>
+<div class="foot"><span>Balatro</span><span>2</span></div></section>
+
+<section class="p"><div><h2>Reading the screen</h2><p class="lead">A real moment in Ante 2. The player has just played two pairs, and the score is being counted.</p></div>
+<div class="row"><div style="flex:0 0 184mm"><div class="shot"><img src="screenshots/two-pair-scoring.jpg" alt="Two Pair being scored">
+<span class="n" style="left:0;top:17%">1</span><span class="n" style="left:0;top:55%">2</span><span class="n" style="left:0;top:67%">3</span><span class="n" style="left:78%;top:13%">4</span><span class="n" style="left:82%;top:50%">5</span><span class="n" style="left:76%;top:86%">6</span></div><p class="cap">Official Steam screenshot.</p>
+<p style="margin-top:4mm"><b>What's going on:</b> two jacks and two eights are on the table. The second jack has just added 10. The score so far is 40 × 2 = 80, and the target is 1,200. The Jokers have not finished helping yet, so the player is waiting and hoping.</p></div>
+<div class="col" style="flex:1;gap:5mm">
+<div class="item"><span class="k">1</span><p><b>Target.</b> Beat 1,200 or the run ends.</p></div>
+<div class="item"><span class="k">2</span><p><b>The score.</b> <span class="b">Chips</span> × <span class="r">Mult</span>, always in blue and red.</p></div>
+<div class="item"><span class="k">3</span><p><b>Hands and discards left.</b> Your limited chances.</p></div>
+<div class="item"><span class="k">4</span><p><b>Jokers.</b> Your machine. This player has filled 4 of 5 slots.</p></div>
+<div class="item"><span class="k">5</span><p><b>Played cards.</b> They score one at a time.</p></div>
+<div class="item"><span class="k">6</span><p><b>Your hand.</b> Cards kept for later.</p></div></div></div>
+<div class="foot"><span>Balatro</span><span>3</span></div></section>
+
+<section class="p"><div><h2>The one rule behind every feeling</h2><p class="lead">Score = Chips × Mult. The cards barely change, but the Jokers around them do.</p></div>
+<svg viewBox="0 0 1000 392" style="width:100%">
+<g font-size="18" fill="#1c2a2e"><text x="0" y="38" font-weight="700">Pair of kings, no Jokers</text><text x="0" y="62" font-size="15" fill="#4d5f63">30 × 2</text>
+<text x="0" y="128" font-weight="700">Add a “+4 Mult” Joker</text><text x="0" y="152" font-size="15" fill="#4d5f63">30 × (2 + 4)</text>
+<text x="0" y="218" font-weight="700">Add a “×3 Mult” Joker after it</text><text x="0" y="242" font-size="15" fill="#4d5f63">30 × (2 + 4) × 3</text>
+<text x="0" y="308" font-weight="700">Same Jokers, swapped order</text><text x="0" y="332" font-size="15" fill="#4d5f63">30 × (2 × 3 + 4)</text></g>
+<g><rect x="330" y="20" width="64" height="46" fill="#0078d6"/><rect x="330" y="110" width="193" height="46" fill="#0078d6"/><rect x="330" y="200" width="580" height="46" fill="#d93a32"/><rect x="330" y="290" width="322" height="46" fill="#b86e00"/></g>
+<g font-size="26" font-weight="700" fill="#1c2a2e"><text x="406" y="52">60</text><text x="535" y="142">180</text><text x="922" y="232">540</text><text x="664" y="322">300</text></g></svg>
+<div class="row" style="flex:none"><div style="flex:1"><h3>What the player learns</h3><p>The same two kings became <b>nine times stronger</b>. You didn't get lucky with better cards. You built something better.</p></div>
+<div style="flex:1"><h3>Why it feels personal</h3><p>Jokers work from left to right. Moving one Joker takes this hand from 300 to 540, so noticing the order feels like your own discovery. <span class="tag inf">Inferred</span></p></div></div>
+<p class="cap" style="margin-top:auto;margin-bottom:4mm">Worked example using simple Jokers, not a captured hand.</p>
+<div class="foot"><span>Balatro</span><span>4</span></div></section>
+
+<section class="p"><div><h2>Moment 1: the first minute</h2></div>
+<div class="row"><div style="flex:0 0 180mm"><div class="shot"><img src="screenshots/poker-hands-list.jpg" alt="List of poker hands"><span class="n" style="left:50%;top:27%">1</span><span class="n" style="left:78%;top:91%">2</span><span class="n" style="left:17%;top:43.5%">3</span></div><p class="cap">Official Steam screenshot. Exact values may differ in the current version.</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“I already know this.”</b>Comfort and confidence</div>
+<p>The game borrows something people already recognise. A straight is still a straight.</p>
+<div class="item"><span class="k">1</span><p>Rarer hands show bigger numbers, so the ranking explains itself.</p></div>
+<div class="item"><span class="k">2</span><p>Forgot what a straight is? The game shows one with real cards.</p></div>
+<div class="item"><span class="k">3</span><p>“lvl.3” is the first hint that this isn't normal poker.</p></div></div></div>
+<div class="row" style="flex:none"><p style="flex:1"><b>Design cause:</b> the player arrives with a ready-made <b>mental model</b> (Norman). The developer called poker an “onboarding tool, a coat of paint” [4]. <span class="tag rep">Intent reported</span></p><p style="flex:1"><b>Use it yourself:</b> start with a system players know, so you can spend their attention on what is new.</p></div>
+<div style="height:3mm"></div><div class="foot"><span>Balatro</span><span>5</span></div></section>
+
+<section class="p"><div><h2>Moment 2: the first shop</h2></div>
+<div class="row"><div class="col" style="flex:0 0 133mm"><div><div class="shot"><img src="screenshots/shop.jpg" alt="The shop"><span class="n" style="left:76%;top:62%">1</span><span class="n" style="left:45%;top:71%">2</span></div><p class="cap">Official App Store screenshot, with the advertising banner cropped off.</p></div>
+<div class="item"><span class="k">1</span><p>Two Jokers on sale for $4 each. Which one fits my plan?</p></div>
+<div class="item"><span class="k">2</span><p>Pay $5 for new choices. Hope has a price.</p></div></div>
+<div class="col" style="flex:1"><div class="feel"><b>“Wait, I can do that?”</b>Surprise, curiosity, mischief</div>
+<div><div class="shot"><img src="screenshots/fibonacci-joker.jpg" alt="Fibonacci Joker"><span class="n" style="left:62%;top:51%">3</span></div><p class="cap">Official Steam screenshot.</p></div>
+<div class="item"><span class="k">3</span><p>Fibonacci rewards only A, 2, 3, 5 and 8. This player has lifted exactly those five cards. Together they add <b>+20 Mult</b>.</p></div></div></div>
+<p style="margin-bottom:5mm"><b>Design cause:</b> each Joker is one short sentence that changes which cards matter. PC Gamer's reviewer says the shop is where the game starts showing what it really is, and calls stacking the cards “a constant joy” [5]. <span class="tag rep">Reported</span></p>
+<div class="foot"><span>Balatro</span><span>6</span></div></section>
+
+<section class="p" style="gap:3.5mm"><div><h2>Moment 3: one hand, five seconds</h2><p class="lead">The player needs 1,830,573 more points. Follow the blue and red numbers.</p></div>
+<div class="seq">
+<div><div class="shot"><img src="screenshots/trailer-28.0s.jpg" style="object-position:left"></div><p class="cap"><b>0.0 s</b> &nbsp;140 × 12 = <b>1,680</b><br>“That's nowhere near.”</p></div>
+<div><div class="shot"><img src="screenshots/trailer-29.0s.jpg" style="object-position:left"></div><p class="cap"><b>1.0 s</b> &nbsp;160 × 12 = <b>1,920</b><br>Cards score one by one.</p></div>
+<div><div class="shot"><img src="screenshots/trailer-30.6s.jpg" style="object-position:left"></div><p class="cap"><b>2.6 s</b> &nbsp;239 × 353 = <b>84,367</b><br>“Hold on…”</p></div>
+<div><div class="shot"><img src="screenshots/trailer-31.0s.jpg" style="object-position:left"></div><p class="cap"><b>3.0 s</b> &nbsp;239 × 380 = <b>90,820</b><br>The Jokers begin to fire.</p></div>
+<div><div class="shot"><img src="screenshots/trailer-32.5s.jpg"></div><p class="cap"><b>4.5 s</b> &nbsp;489 × 4,405 = <b>2,154,045</b><br>Enough to win the round.</p></div>
+<div><div class="shot"><img src="screenshots/trailer-33.0s.jpg"></div><p class="cap"><b>5.0 s</b> &nbsp;489 × 6,631 = <b>3,242,559</b><br>And still climbing.</p></div></div>
+<div class="row" style="flex:none"><div class="feel" style="flex:0 0 78mm"><b>“Please, please… YES!”</b>Suspense, then release</div>
+<p style="flex:1"><b>Design cause:</b> the game never shows the total in advance. The developer finds it more fun to set the machine going and watch, before knowing if it wins [6]. <span class="tag rep">Intent reported</span> The reveal starts small and saves the biggest jumps for last. Imagined thoughts are mine. <span class="tag inf">Inferred</span></p></div>
+<div class="foot"><span>Frames from the official Steam trailer, which zooms and may be edited for effect. Times are trailer times.</span><span>7</span></div></section>
+
+<section class="p"><div><h2>Moment 4: the score catches fire</h2></div>
+<div class="row"><div style="flex:0 0 182mm"><div class="shot"><img src="screenshots/boss-the-eye-flames.jpg" alt="Flames over the score"><span class="n" style="left:0;top:20%">1</span><span class="n" style="left:0;top:55%">2</span><span class="n" style="left:66%;top:30%">3</span></div><p class="cap">Official Steam screenshot: Ante 12, long past the normal finish at Ante 8.</p></div>
+<div class="col" style="flex:1"><div class="feel"><b>“I made this.”</b>Power and pride</div>
+<div class="item"><span class="k">1</span><p>The target is 1,340,000.</p></div>
+<div class="item"><span class="k">2</span><p>This hand is at 340 × 21,600 = <b>7,344,000</b>. That is over five times what's needed.</p></div>
+<div class="item"><span class="k">3</span><p>A Joker is still adding ×1.5. The score isn't even finished.</p></div></div></div>
+<div class="row" style="flex:none;margin-bottom:5mm"><p style="flex:1"><b>The fire is information.</b> In every official image I checked, flames appear only once a single hand beats the whole target. At 4.5 seconds on the last page there was no fire: 2,154,045 was just under 2,200,000. The player sees “you've made it” before doing any maths. <span class="tag inf">Inferred</span></p>
+<p style="flex:1"><b>Game feel (Swink):</b> the strongest <b>polish</b> sits on the moment that matters most. GameSpot's reviewer calls watching the score soar immensely satisfying [7]. The developer first disliked the flames, which were a friend's idea, then decided they fit [8]. <span class="tag rep">Reported</span></p></div>
+<div class="foot"><span>Balatro</span><span>8</span></div></section>
+
+<section class="p"><div><h2>Moment 5: the boss</h2></div>
+<div class="row"><div class="col" style="flex:1"><div><div class="shot"><img src="screenshots/boss-the-goad.jpg" alt="The Goad boss"><span class="n" style="left:27%;top:11%">1</span><span class="n" style="left:89%;top:84%">2</span></div><p class="cap">Official Steam screenshot.</p></div>
+<div class="item"><span class="k">1</span><p><b>The threat:</b> “All Spade cards are debuffed.” Spades become useless.</p></div>
+<div class="item"><span class="k">2</span><p><b>The escape:</b> the Ouija card has turned the hand into eight 3s, and none is a spade.</p></div></div>
+<div class="col" style="flex:1"><div><div class="shot"><img src="screenshots/boss-must-play-5.jpg" alt="Must play 5 cards"><span class="n" style="left:78%;top:9%">3</span></div><p class="cap">Official Steam screenshot.</p></div>
+<div class="item"><span class="k">3</span><p><b>Another boss:</b> “Must play 5 cards.” Easy for a flush player. Awkward for someone who relies on pairs.</p></div>
+<div class="feel"><b>“Is my plan about to break?”</b>Dread, then relief or anger</div></div></div>
+<div class="row" style="flex:none;margin-bottom:5mm"><p style="flex:1"><b>When it works:</b> the rule is written in plain words, so the player can prepare. Tension comes from clear stakes (Sylvester). <span class="tag inf">Inferred</span></p>
+<p style="flex:1"><b>When it doesn't:</b> some bosses simply cancel a good build. One player compared the last level to Russian roulette [9]. <span class="tag rep">Reported by one player</span></p></div>
+<div class="foot"><span>Balatro</span><span>9</span></div></section>
+
+<section class="p"><div><h2>Moment 6: losing, and pressing play again</h2><p class="lead">You restart from Ante 1. So why does the player start again instead of quitting?</p></div>
+<svg viewBox="0 0 1000 285" style="width:100%">
+<g fill="none" stroke="#1c2a2e" stroke-width="2.5"><path d="M240 95H272" marker-end="url(#a)"/><path d="M490 95H522" marker-end="url(#a)"/><path d="M740 95H772" marker-end="url(#a)"/><path d="M880 172V235H120V178" marker-end="url(#a)"/></g>
+<rect x="2" y="20" width="238" height="150" rx="8" fill="#d93a32"/><rect x="274" y="20" width="216" height="150" rx="8" fill="#17242a"/><rect x="524" y="20" width="216" height="150" rx="8" fill="#0068ba"/><rect x="774" y="20" width="224" height="150" rx="8" fill="#24463c"/>
+<g fill="#fff" text-anchor="middle"><g font-size="22" font-weight="700"><text x="121" y="68">The sting</text><text x="382" y="68">The reason</text><text x="632" y="68">The plan</text><text x="886" y="68">The restart</text></g>
+<g font-size="15.5"><text x="121" y="100">“I was so close.”</text><text x="382" y="100">“I saved money</text><text x="382" y="122">for too long.”</text><text x="632" y="100">“Next time I'll buy</text><text x="632" y="122">a Joker early.”</text><text x="886" y="100">New cards, new shop,</text><text x="886" y="122">a few seconds away</text></g></g>
+<text x="500" y="268" text-anchor="middle" font-size="17" fill="#1c2a2e">“Just one more run”</text></svg>
+<div class="row"><div style="flex:1"><h3>Losing teaches something</h3><p>If players can name the mistake, the loss becomes a lesson. Koster calls fun the learning of patterns, and a loss shows the pattern you missed. <span class="tag inf">Inferred</span></p></div>
+<div style="flex:1"><h3>Small steps hide the time</h3><p>There is always a next blind close by. One essay argues that these bite-sized pieces feed the “just one more” loop [10]. <span class="tag rep">One writer's argument</span></p></div>
+<div style="flex:1"><h3>The first win</h3><p>Beating the last boss tests every choice you made. One reviewer describes it as deeply cathartic [11]. <span class="tag rep">Reported by one reviewer</span></p></div></div>
+<p class="cap" style="margin-bottom:5mm">This page is a diagram because the official images don't include a losing or winning screen. Capture your own when you play.</p>
+<div class="foot"><span>Balatro</span><span>10</span></div></section>
+
+<section class="p"><div><h2>Moment 7: after many hours</h2></div>
+<div class="row"><div class="col" style="flex:1"><div><div class="shot"><img src="screenshots/deck-view.jpg" alt="A deck full of modified cards"></div><p class="cap">Official Steam screenshot. Kings repeat and many cards carry special effects.</p></div>
+<div class="feel"><b>“What else can I break?”</b>Mastery and experiment</div>
+<p>This deck starts with random cards, so your old plan may not fit. New decks bring back the pleasure of learning. PC Gamer's reviewer still loved the combos after 60 hours [5]. <span class="tag rep">Reported</span></p></div>
+<div class="col" style="flex:1"><div><div class="shot"><img src="screenshots/stake-select.jpg" alt="Choosing Green Stake"></div><p class="cap">Frame from the official Steam trailer. Green Stake: “Required score scales faster for each Ante.”</p></div>
+<div class="feel"><b>“This isn't fun any more.”</b>Exhaustion, for some players</div>
+<p>Stakes are difficulty levels, and each adds to the ones before. In March 2024, several players called the hardest one, Gold, a slot machine or a grind [12]. The thread's author praised a rebalance that April. <span class="tag rep">Reported by a few players</span></p></div></div>
+<p style="margin-bottom:5mm"><b>The difference:</b> new decks add interesting choices. The harshest stake took choices away.</p>
+<div class="foot"><span>Balatro</span><span>11</span></div></section>
+
+<section class="p"><div><h2>The money dilemma</h2><p class="lead">Between fights, one question keeps the player thinking: get stronger now, or richer later?</p></div>
+<div class="row"><div style="flex:0 0 140mm"><div class="shot"><img src="screenshots/celestial-pack.jpg" alt="Celestial pack"><span class="n" style="left:25.5%;top:80%">1</span><span class="n" style="left:64%;top:45%">2</span></div><p class="cap">Official Steam screenshot.</p>
+<div class="item" style="margin-top:4mm"><span class="k">1</span><p>This player has only $2 left. They chose power now.</p></div>
+<div class="item" style="margin-top:3mm"><span class="k">2</span><p>In return, they can level up a hand. Mercury gives every Pair +1 Mult and +15 Chips.</p></div></div>
+<div class="col" style="flex:1"><h3>Money you keep earns more</h3>
+<svg viewBox="0 0 420 240" style="width:100%"><g fill="#0078d6"><rect x="82" y="150" width="46" height="34"/><rect x="146" y="118" width="46" height="66"/><rect x="210" y="86" width="46" height="98"/><rect x="274" y="54" width="46" height="130"/></g><rect x="338" y="22" width="46" height="162" fill="#b86e00"/><path d="M10 184H410" stroke="#1c2a2e" stroke-width="2"/>
+<g text-anchor="middle" font-size="16" fill="#1c2a2e"><g font-weight="700"><text x="41" y="176">$0</text><text x="105" y="143">+$1</text><text x="169" y="111">+$2</text><text x="233" y="79">+$3</text><text x="297" y="47">+$4</text><text x="361" y="16">+$5</text></g><text x="41" y="206">$0</text><text x="105" y="206">$5</text><text x="169" y="206">$10</text><text x="233" y="206">$15</text><text x="297" y="206">$20</text><text x="361" y="206">$25</text><text x="210" y="232" font-size="15">Money held at the end of a round, and the interest it earns</text></g></svg>
+<p>Interest normally stops at $5 a round [13]. That cap is a <b>balancing loop</b>: after $25, saving more earns nothing extra, so you are nudged to spend.</p>
+<p><b>The feeling:</b> greed against fear. Buy too little and a boss may beat you. Buy too much and you stay poor. <span class="tag inf">Inferred</span></p></div></div>
+<div class="foot"><span>Balatro</span><span>12</span></div></section>
+
+<section class="p"><div><h2>The emotional shape of one ante</h2><p class="lead">Each blind is a small wave. The boss makes the biggest one, and the shop gives a rest with a new hope inside it.</p></div>
+<svg viewBox="0 0 1000 400" style="width:100%">
+<g fill="#e6ece8"><rect x="250" y="20" width="90" height="320"/><rect x="560" y="20" width="90" height="320"/><rect x="900" y="20" width="95" height="320"/></g>
+<path d="M60 340H995M60 340V20" stroke="#1c2a2e" stroke-width="2" fill="none"/>
+<path d="M60 300C110 290 150 250 190 205C215 178 222 190 235 270C255 305 310 300 340 285C400 265 450 210 490 150C512 118 520 150 535 265C560 305 620 300 650 270C710 235 770 130 825 60C850 30 860 60 875 240C905 300 960 298 990 280" fill="none" stroke="#d93a32" stroke-width="5"/>
+<g fill="#ffd23f" stroke="#17242a" stroke-width="2.5"><circle cx="207" cy="190" r="7"/><circle cx="505" cy="137" r="7"/><circle cx="839" cy="48" r="7"/></g>
+<g font-size="17" fill="#1c2a2e"><g text-anchor="middle" font-weight="700"><text x="155" y="366">Small Blind</text><text x="295" y="366">Shop</text><text x="450" y="366">Big Blind</text><text x="605" y="366">Shop</text><text x="775" y="366">Boss Blind</text><text x="947" y="366">Shop</text></g>
+<g font-size="15.5"><text x="85" y="160">Will this hand do it?</text><text x="352" y="118">Target is higher</text><text x="655" y="42">Will the rule ruin me?</text><text x="295" y="250" text-anchor="middle">Relief</text><text x="295" y="270" text-anchor="middle">and hope</text><text x="605" y="250" text-anchor="middle">Relief</text><text x="605" y="270" text-anchor="middle">and hope</text></g>
+<text x="-180" y="42" transform="rotate(-90)" text-anchor="middle">Tension</text></g></svg>
+<div class="row" style="flex:none"><p style="flex:1"><b>Flow (Schell):</b> tension rises, breaks and rests, so the player gets neither bored nor worn out.</p><p style="flex:1"><b>The clever part:</b> the resting place is also where the next plan begins. There is no obvious moment to stop.</p></div>
+<p class="cap">My sketch of the design's rhythm, not measured player data. <span class="tag inf">Inferred</span></p>
+<div class="foot"><span>Balatro</span><span>13</span></div></section>
+
+<section class="p"><div><h2>Why the feelings work</h2></div>
+<div class="row" style="flex:none"><div style="flex:0 0 122mm"><h3>The player keeps climbing small “aha!” steps</h3>
+<svg viewBox="0 0 500 330" style="width:100%"><g><rect x="0" y="270" width="500" height="54" fill="#17242a"/><rect x="50" y="210" width="450" height="54" fill="#24463c"/><rect x="100" y="150" width="400" height="54" fill="#0068ba"/><rect x="150" y="90" width="350" height="54" fill="#8f5600"/><rect x="200" y="30" width="300" height="54" fill="#c0322b"/></g>
+<g fill="#fff" font-size="18"><text x="16" y="303">Poker hands beat targets</text><text x="66" y="243">Jokers matter more than hands</text><text x="116" y="183">Multiplying beats adding</text><text x="166" y="123">Saved money is future power</text><text x="216" y="63">A build must survive bosses</text></g></svg>
+<p class="cap">Read from the bottom up. Based on Koster's idea that fun is learning patterns.</p></div>
+<div class="col" style="flex:1"><div><h3>Luck comes before the choice</h3><p>You see your cards, then decide. This is <b>input randomness</b>, and it turns bad luck into a puzzle. The developer admits there is “possibly too much” randomness, and says good play is about reducing risk [14].</p></div>
+<div><h3>Every action is clear and lasting</h3><p>Each card visibly adds its part, and a Joker bought early can shape the whole run. That is <b>meaningful play</b> (Salen &amp; Zimmerman).</p></div>
+<div><h3>Two strong motives, one weak one</h3><p><b>Competence:</b> scores grow from hundreds to millions.<br><b>Autonomy:</b> you choose how to build.<br><b>Relatedness:</b> weak, because you play alone.</p></div></div></div>
+<div class="feel" style="margin-top:auto;margin-bottom:6mm"><b>The most important mechanic</b>Jokers changing Chips × Mult, revealed one step at a time. In a few seconds the player feels ownership, suspense and power.</div>
+<div class="foot"><span>Balatro</span><span>14</span></div></section>
+
+<section class="p"><div><h2>Where it breaks, and what to take from it</h2></div>
+<table><tr><th style="width:27%">Problem</th><th style="width:23%">The player feels</th><th>Lesson for your games</th></tr>
+<tr><td>A boss cancels a good build</td><td>Cheated</td><td>Show the threat early, and leave at least one way to answer it.</td></tr>
+<tr><td>The hardest stake limits choices</td><td>Drained</td><td>Raise difficulty with new problems, not fewer decisions.</td></tr>
+<tr><td>The exact score can be worked out by hand</td><td>Bored, but obliged</td><td>If you hide a result, don't make it worth calculating by hand. GMTK calls this a fundamental flaw in Balatro [6].</td></tr>
+<tr><td>A build becomes unbeatable</td><td>Less curious</td><td>Bring in a twist once a pattern is mastered.</td></tr>
+<tr><td>No natural place to stop</td><td>Regret about lost time</td><td>Offer a satisfying stopping point.</td></tr></table>
+<div class="row"><div style="flex:1"><h3>Adapt these</h3><ul><li>Start familiar, then break the rules.</li><li>Reveal important results in steps.</li><li>Put your best sound and animation on the key moment.</li><li>Give simple parts that combine in surprising ways.</li></ul></div>
+<div style="flex:1"><h3>The key lesson</h3><p style="font-size:16pt;line-height:1.35">Players forgive bad luck while they still have a choice. It feels unfair when luck takes the choice away.</p></div></div>
+<div class="foot"><span>Balatro</span><span>15</span></div></section>
+
+<section class="p" style="gap:4mm"><div><h2>Your turn: play and compare</h2><p class="lead">Play three runs. Write one word for the feeling and what caused it. Take a screenshot when a feeling is strong.</p></div>
+<table class="log"><tr><th style="width:25%">Moment</th><th style="width:25%">This analysis says</th><th style="width:20%">I felt</th><th>What caused it</th></tr>
+<tr><td>First minute</td><td>Comfort, confidence</td><td></td><td></td></tr><tr><td>First shop</td><td>Surprise, mischief</td><td></td><td></td></tr><tr><td>Watching the score climb</td><td>Suspense, release</td><td></td><td></td></tr><tr><td>First flames</td><td>Power, pride</td><td></td><td></td></tr><tr><td>First boss</td><td>Dread, relief</td><td></td><td></td></tr><tr><td>First loss</td><td>A sting, then a plan</td><td></td><td></td></tr></table>
+<div class="row" style="flex:none"><p style="flex:1"><b>Test the suspense.</b> Work out every score for one ante, then guess for the next. Which was more fun? Which made you feel clever?</p><p style="flex:1"><b>Make it on paper.</b> Use a normal deck, a rising target and five Joker rules of your own. Ask a friend when they felt clever and when they felt cheated.</p></div>
+<div class="foot"><span>Balatro</span><span>16</span></div></section>
+
+<section class="p" style="font-size:10.5pt;gap:3.5mm"><div><h2>Sources and image credits</h2></div>
+<div class="row"><div style="flex:1.25"><ol>
+<li><a href="https://en.wikipedia.org/wiki/Balatro">Wikipedia: Balatro</a>. Sales, release and awards.</li>
+<li><a href="https://store.steampowered.com/app/2379780/Balatro/">Steam store page</a>. Metacritic score.</li>
+<li>Official “Accolades” trailer on the Steam page. Lists the three Game Awards wins.</li>
+<li><a href="https://www.gamedeveloper.com/business/localthunk-knew-balatro-needed-to-draw-players-in-with-poker">Game Developer: drawing players in with poker</a>.</li>
+<li><a href="https://www.pcgamer.com/balatro-review/">PC Gamer review</a>.</li>
+<li><a href="https://gmtk.substack.com/p/balatros-cursed-design-problem">GMTK: Balatro's “Cursed” Design Problem</a>.</li>
+<li>* <a href="https://www.gamespot.com/reviews/balatro-review-one-more-blind/1900-6418192/">GameSpot review</a>.</li>
+<li><a href="https://localthunk.com/blog/balatro-timeline-3aarh">LocalThunk: The Balatro Timeline</a>.</li>
+<li><a href="https://steamcommunity.com/app/2379780/discussions/0/596266515199698431">Steam thread, February 2025</a>.</li>
+<li><a href="https://mechanicsofmagic.com/2026/05/22/critical-play-on-games-of-chance-and-addiction-balatro/">Mechanics of Magic: student essay</a>. Opinion, not a study.</li>
+<li>* <a href="https://opencritic.com/benthecoug/review/16300/balatro">BenTheCoug review on OpenCritic</a>.</li>
+<li>Steam threads, March 2024: <a href="https://steamcommunity.com/app/2379780/discussions/0/4308327178396574730">first</a>, <a href="https://steamcommunity.com/app/2379780/discussions/0/4293691486113242157/?ctp=3">second</a>.</li>
+<li>* Search excerpts from player guides. I couldn't confirm which guide gave the figures, so check them in the game.</li>
+<li><a href="https://rogueliker.com/balatro-interview/">Rogueliker interview with LocalThunk</a>.</li></ol>
+<p>* Seen only as a search excerpt. Open it before quoting.</p></div>
+<div style="flex:1" class="col"><div><h3>Images</h3><p>Balatro and all its screenshots belong to LocalThunk and Playstack. They are used here for private study and commentary. Ask the owners before publishing them elsewhere.</p>
+<p style="margin-top:2mm">Screenshots come from the <a href="https://store.steampowered.com/app/2379780/Balatro/">Steam page</a> and its trailer. The shop image comes from the Apple App Store listing. Number markers were added, and some images were cropped.</p></div>
+<div><h3>Limits of this analysis</h3><ul><li>It is not based on hands-on play.</li><li>Marketing images show exciting moments, not typical ones.</li><li>Some screenshots may come from older versions.</li><li>Player comments come from a few people, not a survey.</li><li>Basic rules and the kings example use general knowledge of the game.</li></ul></div>
+<div><h3>Design books behind the frameworks</h3><p>Schell, <i>The Art of Game Design</i>. Koster, <i>Theory of Fun</i>. Swink, <i>Game Feel</i>. Sylvester, <i>Designing Games</i>. Salen &amp; Zimmerman, <i>Rules of Play</i>. Norman, <i>The Design of Everyday Things</i>.</p></div></div></div>
+<div class="foot"><span>Balatro</span><span>17</span></div></section>
+</body></html>

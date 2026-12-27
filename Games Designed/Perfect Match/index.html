@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Match</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <header id="bar">
+    <strong id="day">Day 1</strong>
+    <div class="clock"><span id="time">2:30</span><div class="track"><i id="timeFill"></i></div></div>
+    <div class="stat">Money <b id="money"></b></div>
+    <div class="stat">Reputation <b id="rep"></b><div class="track"><i id="repFill"></i></div></div>
+    <div class="stat">Fee <b id="fee"></b></div>
+    <div class="stat">Weddings left today <b id="left"></b></div>
+    <span class="grow"></span>
+    <button id="registerBtn">Marriage register</button>
+    <button id="endBtn">End day</button>
+  </header>
+  <section id="desk">
+    <aside class="pile bride"><h2>Brides <span id="brideCount"></span></h2><p class="keys">W and S flip through</p><div id="brides" class="list"></div></aside>
+    <div id="centre">
+      <div id="slots"><div id="brideSlot"></div><div id="groomSlot"></div></div>
+      <div id="stampRow"><p id="memo"></p><div id="sign"><p id="reason" aria-live="polite"></p><button id="stamp" disabled>Marry them</button></div></div>
+    </div>
+    <aside class="pile groom"><h2>Grooms <span id="groomCount"></span></h2><p class="keys">↑ and ↓ flip through</p><div id="grooms" class="list"></div></aside>
+  </section>
+  <div id="seal" aria-hidden="true">বিবাহিত<small>MARRIED</small></div>
+  <div id="overlay" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
