@@ -20,7 +20,7 @@ export class Fx {
     if (this.calm) return;
     for (let i = 0; i < n; i++) {
       const p = from[i % from.length], s = new Sprite(tex.coin); s.anchor.set(0.5); s.scale.set(0); s.position.set(p.x, p.y); this.view.addChild(s); const spread = 70, mx = p.x + (Math.random() - 0.5) * spread * 2, my = p.y - Math.random() * spread;
-      gsap.timeline({ delay: i * 0.035, onComplete: () => { s.destroy(); landed(); } }).to(s.scale, { x: 0.52, y: 0.52, duration: 0.16 }).to(s, { x: mx, y: my, duration: 0.22, ease: 'power2.out' }, 0).to(s, { x: to.x, duration: 0.42, ease: 'power1.in' }, 0.24).to(s, { y: to.y, duration: 0.42, ease: 'power3.in' }, 0.24).to(s.scale, { x: 0.3, y: 0.3, duration: 0.42 }, 0.24);
+      gsap.timeline({ delay: i * 0.035, onComplete: () => { s.destroy(); landed(); } }).to(s.scale, { x: 0.34, y: 0.34, duration: 0.16 }).to(s, { x: mx, y: my, duration: 0.22, ease: 'power2.out' }, 0).to(s, { x: to.x, duration: 0.42, ease: 'power1.in' }, 0.24).to(s, { y: to.y, duration: 0.42, ease: 'power3.in' }, 0.24).to(s.scale, { x: 0.2, y: 0.2, duration: 0.42 }, 0.24);
     }
   }
   tick(dt: number, H: number) {

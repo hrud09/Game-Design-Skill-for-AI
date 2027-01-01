@@ -10,25 +10,25 @@
 </head>
 <body>
 <main id="stage" aria-label="Jhoomka reels"></main>
-<div id="loading"><img src="/anim/SCAT.webp" alt=""><p id="loadText">Loading Jhoomka</p><div id="bar" role="progressbar" aria-label="Loading"><i></i></div><button id="retry" class="btn" hidden>Try again</button></div>
+<div id="loading"><img src="/ui/logo.webp" alt="Jhoomka"><p id="loadText">Loading Jhoomka</p><div id="bar" role="progressbar" aria-label="Loading"><i></i></div><button id="retry" class="btn" hidden>Try again</button></div>
 <section id="title" hidden><button id="enter">Play</button><p>Virtual coins only. No cash prizes.</p></section>
 
 <header id="top">
-  <div class="stat"><span>Coins</span><b id="balance">0</b></div>
+  <div class="stat coins"><span>Coins</span><b id="balance">0</b></div>
   <nav>
-    <button id="openTest" class="btn small" hidden>Test</button>
-    <button id="openPays" class="btn small">Help</button>
-    <button id="openSettings" class="btn small">Settings</button>
+    <button id="openTest" class="icon test" aria-label="Test tools" title="Test tools" hidden></button>
+    <button id="openPays" class="icon help" aria-label="Help" title="Help"></button>
+    <button id="openSettings" class="icon gear" aria-label="Settings" title="Settings"></button>
   </nav>
 </header>
 
 <footer id="hud">
   <div class="bet" role="group" aria-label="Bet">
-    <button id="betDown" class="btn round" aria-label="Lower bet">−</button>
+    <button id="betDown" class="round" aria-label="Lower bet">−</button>
     <div class="stat"><span>Bet</span><b id="bet">0</b></div>
-    <button id="betUp" class="btn round" aria-label="Raise bet">+</button>
+    <button id="betUp" class="round" aria-label="Raise bet">+</button>
   </div>
-  <button id="spin" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M39 24a15 15 0 1 1-4.6-10.8M35.5 5.5v8.6h-8.6"/></svg><span id="spinLabel">Spin</span></button>
+  <button id="spin" data-word="spin" disabled><i aria-hidden="true"></i><span id="spinLabel" class="sr">Spin</span></button>
   <div class="stat win"><span id="winLabel">Win</span><b id="win">0</b></div>
 </footer>
 <p id="toast" role="status" aria-live="polite"></p>
@@ -44,19 +44,19 @@
   <div id="cards"></div>
 </dialog>
 <dialog id="pays" aria-labelledby="paysTitle">
-  <form method="dialog"><h2 id="paysTitle">How to play</h2><button class="btn small">Close</button></form>
+  <form method="dialog"><h2 id="paysTitle">How to play</h2><button class="icon close" aria-label="Close" title="Close"></button></form>
   <div id="paysBody"></div>
 </dialog>
 <dialog id="settings" aria-labelledby="setTitle">
-  <form method="dialog"><h2 id="setTitle">Settings</h2><button class="btn small">Close</button></form>
+  <form method="dialog"><h2 id="setTitle">Settings</h2><button class="icon close" aria-label="Close" title="Close"></button></form>
   <label><input type="checkbox" id="optMusic"> Music</label>
   <label><input type="checkbox" id="optSound"> Sound effects</label>
   <label><input type="checkbox" id="optFast"> Fast spins</label>
   <label><input type="checkbox" id="optCalm"> Reduced motion</label>
-  <button id="replay" class="btn">Show me how to play again</button>
+  <button id="replay" class="btn pink">Show me how to play again</button>
 </dialog>
 <dialog id="test" aria-labelledby="testTitle">
-  <form method="dialog"><h2 id="testTitle">Test tools</h2><button class="btn small">Close</button></form>
+  <form method="dialog"><h2 id="testTitle">Test tools</h2><button class="icon close" aria-label="Close" title="Close"></button></form>
   <p>For playtesting only. Forced spins do not follow the real odds.</p>
   <div class="row"><button class="btn" id="forceBonus">Next spin: free spins</button><button class="btn" id="forceBig">Next spin: big win</button><button class="btn" id="addCoins">Add 100,000 coins</button><button class="btn" id="openPreview">Animation preview</button></div>
   <dl id="stats"></dl>

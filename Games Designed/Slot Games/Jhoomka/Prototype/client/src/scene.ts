@@ -1,36 +1,50 @@
 import { gsap } from 'gsap';
-import { Application, Container, FillGradient, Graphics, Sprite, Text } from 'pixi.js';
+import { Application, Container, Graphics, NineSliceSprite, Sprite, Text } from 'pixi.js';
 import { ROWS } from '../../shared/engine.ts';
 import type { GameConfig, LineWin } from '../../shared/types.ts';
 import { Actor } from './actor.ts';
-import { C, FONT, loadArt, PEOPLE, still, tex, type Pose } from './art.ts';
+import { C, FONT, letters, loadArt, PEOPLE, still, tex, type Pose } from './art.ts';
 import { Fx } from './fx.ts';
-import { CH, CW, FIT, Reel } from './reel.ts';
+import { CH, CW, FIT, Reel, setCell } from './reel.ts';
 import { film, preload, ready, resolveAnimation } from './sheets.ts';
 import { sfx, sound } from './sound.ts';
 import { World } from './world.ts';
 
-const BW = CW * 6, BH = CH * ROWS;
-const gold = () => new FillGradient({ type: 'linear', start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: 'local', colorStops: [{ offset: 0.15, color: 0xfff3a8 }, { offset: 0.5, color: 0xffc933 }, { offset: 0.85, color: 0xff8a2b }] });
-const label = (text: string, size: number, fill: number | FillGradient = C.cream, stroke = C.night, width = 10) => new Text({ text, style: { fontFamily: FONT, fontWeight: '800', fontSize: size, fill, stroke: { color: stroke, width, join: 'round' }, align: 'center', padding: 12 } });
+const BW = CW * 6; let BH = CH * ROWS;
+/** The cabinet picture is 2 px per board pixel; U turns board pixels into reel units. WIN is the reel opening on the board. */
+const WIN = { x: 93, y: 200, w: 820, h: 571 }, U = BW / WIN.w, CAB = { w: 992, h: 1000, tall: 806 };
+const label = (text: string, size: number, fill: number = C.cream, stroke = C.night, width = 10) => new Text({ text, style: { fontFamily: FONT, fontWeight: '800', fontSize: size, fill, stroke: { color: stroke, width, join: 'round' }, align: 'center', padding: 12 } });
 
-/** Chunky lettering where every letter can move by itself. */
+/** Balloon lettering where every letter can move by itself. Pink bases always stay behind all the golden fronts. */
 class WordArt extends Container {
-  letters: Container[] = [];
+  letters: Container[] = []; private bases: Container[] = [];
   constructor(text: string, size: number, arch = 0) {
-    super(); let x = 0; const pad = size * 0.1;
-    for (const ch of text) {
-      if (ch === ' ') { x += size * 0.26; continue; }
-      const box = new Container(), low = label(ch, size, C.night, C.night, size * 0.26), mid = label(ch, size, C.magenta, C.magenta, size * 0.17), top = label(ch, size, gold(), C.magenta, size * 0.05), w = top.width - size * 0.05 - 0;
-      for (const t of [low, mid, top]) t.anchor.set(0.5); low.y = size * 0.09; box.addChild(low, mid, top); box.x = x + w / 2; x += w - pad * 0.35; this.letters.push(box);
+    super(); let x = 0; const k = size / letters.size, back = new Container(), front = new Container(); this.addChild(back, front);
+    for (const ch of text.replace('’', "'").toUpperCase()) {
+      const g = letters.chars[ch]; if (!g) { x += size * 0.3; continue; }
+      const w = g[2] * size + size * 0.065, pair = (['back', 'front'] as const).map(side => { const box = new Container(), s = new Sprite(tex[`${side}:${ch}`]); s.anchor.set(0.5, 0.52); s.scale.set(k); box.addChild(s); box.x = x + w / 2; return box; });
+      back.addChild(pair[0]); front.addChild(pair[1]); this.bases.push(pair[0]); this.letters.push(pair[1]); x += w;
     }
-    for (const l of [...this.letters]) { l.x -= x / 2; const k = l.x / (x / 2 || 1); l.y = arch * k * k; l.rotation = arch * k * 0.0045; }
-    this.letters.forEach((l, i) => { l.zIndex = -i; }); this.letters.forEach(l => this.addChildAt(l, 0));
+    for (const l of this.letters) { l.x -= x / 2; const q = l.x / (x / 2 || 1); l.y = arch * q * q; l.rotation = arch * q * 0.0045; }
+    this.width_ = x; this.sync(); this.onRender = () => this.sync();
   }
-  get span() { const a = this.letters[0], b = this.letters.at(-1); return a && b ? b.x - a.x + 90 : 1; }
+  private width_ = 1;
+  private sync() { this.letters.forEach((l, i) => { const b = this.bases[i]; b.position.copyFrom(l.position); b.scale.copyFrom(l.scale); b.pivot.copyFrom(l.pivot); b.rotation = l.rotation; }); }
+  get span() { return this.width_; }
   pop() { this.letters.forEach((l, i) => gsap.from(l.scale, { x: 0, y: 0, duration: 0.55, delay: i * 0.045, ease: 'back.out(2.6)' })); }
   wave(beat: number, h: number) { this.letters.forEach((l, i) => { l.pivot.y = Math.max(0, Math.sin(beat * Math.PI - i * 0.5)) * h; }); }
-  free() { still([this, this.scale, ...this.letters.map(l => l.scale)]); this.destroy({ children: true }); }
+  free() { this.onRender = null; still([this, this.scale, ...this.letters.map(l => l.scale)]); this.destroy({ children: true }); }
+}
+/** A live amount in the same lettering. Falls back to plain text for sentences. */
+class Amount extends Container {
+  private pool: [Sprite, Sprite][] = []; private back = new Container(); private front = new Container(); private words = label('', 50, C.cream, C.night, 12);
+  constructor(text: string, private size: number) { super(); this.words.anchor.set(0.5); this.addChild(this.back, this.front, this.words); this.set(text); }
+  set(text: string) {
+    const drawn = /^[+\d,×]+$/.test(text); this.words.text = drawn ? '' : text; const k = this.size / letters.size, chars = drawn ? [...text] : []; let x = 0;
+    while (this.pool.length < chars.length) { const p: [Sprite, Sprite] = [new Sprite(), new Sprite()]; for (const s of p) { s.anchor.set(0.5, 0.52); s.scale.set(k); } this.back.addChild(p[0]); this.front.addChild(p[1]); this.pool.push(p); }
+    this.pool.forEach((p, i) => { const ch = chars[i]; p[0].visible = p[1].visible = !!ch; if (!ch) return; const w = (/\d/.test(ch) ? letters.chars['0'][2] : letters.chars[ch][2]) * this.size * 1.04; p[0].texture = tex[`back:${ch}`]; p[1].texture = tex[`front:${ch}`]; p[0].x = p[1].x = x + w / 2; x += w; });
+    this.back.x = this.front.x = -x / 2;
+  }
 }
 interface Winner { box: Container; r: number; y: number; sym: string }
 export interface Show { set(amount: string): void; title(t: string, level: number): void; close(): void }
@@ -39,10 +53,10 @@ export class Scene {
   app = new Application();
   reels: Reel[] = []; fx = new Fx(); host!: Actor; world!: World;
   private _calm = false; private cfg!: GameConfig;
-  private cam = new Container(); private root = new Container(); private board = new Container(); private lines = new Graphics(); private heat = new Sprite(); private pops = new Container(); private caption = new Container(); private captionText = label('', 27, C.night, C.gold, 1); private captionBack = new Graphics();
-  private bulbs: { glow: Sprite; core: Graphics; i: number }[] = []; private bulbMode: 'idle' | 'spin' | 'win' = 'idle'; private bells: { s: Sprite; a: number; v: number }[] = [];
-  private logo!: WordArt; private logoBox = new Container(); private badge = new Container(); private badgeText = label('', 27, C.cream, C.night, 5); private dots = new Graphics(); private cameo!: Actor; private cameoIn = 14; private cameoRoom = false;
-  private titleBox = new Container(); private titleLogo!: WordArt; private cast: Actor[] = []; private castBox = new Container(); private shows: (() => void)[] = [];
+  private cam = new Container(); private root = new Container(); private board = new Container(); private lines = new Graphics(); private heat = new Sprite(); private pops = new Container(); private caption = new Container(); private captionText = label('', 27, 0x5a0230, C.gold, 1); private captionBack = new Graphics();
+  private bulbs: { glow: Sprite; i: number; side: number; at: number }[] = []; private bulbMode: 'idle' | 'spin' | 'win' = 'idle'; private twinkles: { s: Sprite; life: number }[] = []; private strip = new Container(); private glass = new Graphics(); private bars = new Graphics(); private shade = new Sprite(); private cabinet = new Sprite(); private cabinetTall!: NineSliceSprite;
+  private badge = new Container(); private badgeText = label('', 27, C.cream, C.night, 5); private dots = new Graphics(); private cameo!: Actor; private cameoIn = 14; private cameoRoom = false;
+  private titleBox = new Container(); private titleLogo!: Sprite; private hud = document.getElementById('hud')!; private follow = ''; private cast: Actor[] = []; private castBox = new Container(); private shows: (() => void)[] = [];
   private winners = new Map<string, Winner>(); private anims: gsap.core.Animation[] = []; private tall = false; private base = { s: 1, x: 0, y: 0 }; private hotReel: number | null = null; private t = 0;
 
   get calm() { return this._calm; }
@@ -55,10 +69,11 @@ export class Scene {
   async build(cfg: GameConfig, progress: (p: number) => void) {
     this.cfg = cfg; await loadArt(cfg, progress);
     this.world = new World(); this.host = new Actor('HER'); this.cameo = new Actor('FAT', undefined, 0.5); this.cameo.view.visible = false; this.cameo.flip = -1;
-    this.buildBoard(); this.logo = new WordArt('Jhoomka', 86, 12); this.logoBox.addChild(this.logo, this.earring(158, 48, 0.25));
-    this.badge.addChild(new Graphics().roundRect(-148, -40, 296, 80, 22).fill(C.night).roundRect(-144, -40, 288, 74, 20).fill(C.magenta).stroke({ color: C.gold, width: 5 }), this.badgeText, this.dots); this.badgeText.anchor.set(0.5); this.badgeText.y = -14; this.badge.visible = false;
-    this.root.addChild(this.cameo.view, this.host.view, this.board, this.logoBox, this.badge);
-    this.titleLogo = new WordArt('Jhoomka', 170, 26); this.titleBox.addChild(this.titleLogo, this.earring(300, 64, 0.5));
+    this.buildBoard();
+    const plate = new NineSliceSprite({ texture: tex.capsule, leftWidth: 84, rightWidth: 84, topHeight: 80, bottomHeight: 84 }); plate.width = 640; plate.height = 190; plate.scale.set(0.5); plate.position.set(-160, -49);
+    this.badge.addChild(plate, this.badgeText, this.dots); this.badgeText.anchor.set(0.5); this.badgeText.y = -14; this.badge.visible = false;
+    this.root.addChild(this.cameo.view, this.host.view, this.board, this.badge);
+    this.titleLogo = new Sprite(tex.logo); this.titleLogo.anchor.set(0.5); this.titleLogo.scale.set(0.5); const halo = new Sprite(tex.glow); halo.anchor.set(0.5); halo.scale.set(9, 4.6); halo.tint = 0xff2f9a; halo.blendMode = 'add'; halo.alpha = 0.3; this.titleBox.addChild(halo, this.earring(-262, 66, 0.42), this.earring(262, 66, 0.42), this.titleLogo);
     this.cast = ['MOT', 'CUR', 'HER', 'FLO', 'FAT'].map((w, i) => new Actor(w, undefined, i * 0.25)); this.cast.forEach(a => { a.dance = 1.6; });
     this.cam.addChild(this.root); this.app.stage.addChild(this.world.view, this.cam, this.titleBox, this.castBox, this.fx.view); this.castBox.sortableChildren = true; this.castBox.addChild(...this.cast.map(a => a.view));
     preload(['SCAT-LAND', 'SCAT-TRIGGER', 'WILD-LAND', 'WILD-WIN', ...['A04', 'A05', 'A11', 'A06', 'A01'].flatMap(c => PEOPLE.map(p => `${p}-${c}`))]);
@@ -68,95 +83,96 @@ export class Scene {
   private hung: Sprite[] = [];
   private earring(x: number, y: number, k: number) { const s = new Sprite(tex.SCAT); s.anchor.set(0.5, 0.06); s.scale.set(k); s.position.set(x, y); this.hung.push(s); return s; }
 
+  /** Reels sit behind the cabinet, which is one picture with an opening. */
   private buildBoard() {
-    const f = new Graphics(), P = 24;
-    // Bombay Pop Premium B arcade cabinet: chrome outer shell, vibrant pink body, glowing yellow side pillars, deep navy reel window
-    f.roundRect(-P - 14, -P - 4, BW + P * 2 + 28, BH + P * 2 + 24, 40).fill({ color: 0x04061e, alpha: 0.65 });
-    f.roundRect(-P - 14, -P - 14, BW + P * 2 + 28, BH + P * 2 + 28, 38).fill(0x526499).roundRect(-P - 12, -P - 16, BW + P * 2 + 24, BH + P * 2 + 24, 36).fill(C.chrome);
-    f.roundRect(-P - 6, -P - 10, BW + P * 2 + 12, BH + P * 2 + 12, 31).fill(0xa30f58).roundRect(-P - 6, -P - 10, BW + P * 2 + 12, BH + P * 2 + 7, 31).fill(C.magenta);
-    f.roundRect(-P - 2, -P - 8, BW + P * 2 + 4, 10, 10).fill({ color: 0xff9ad0, alpha: 0.55 });
-    // Glowing neon yellow side pillars with chrome end caps
-    for (const px of [-P - 10, BW + P - 4]) {
-      f.roundRect(px, 28, 14, BH - 56, 7).fill(C.gold).roundRect(px + 3, 32, 4, BH - 64, 3).fill(0xfff7b8);
-      for (const cy of [12, BH - 28]) f.roundRect(px - 2, cy, 18, 16, 5).fill(C.chrome).rect(px - 2, cy + 5, 18, 3).fill(0x6376b0).rect(px - 2, cy + 10, 18, 3).fill(0x6376b0);
-    }
-    // Inner gold/cyan bezel & deep navy reel background
-    f.roundRect(-8, -8, BW + 16, BH + 16, 14).fill(C.deepGold).roundRect(-6, -7, BW + 12, BH + 12, 12).fill(C.gold).rect(0, 0, BW, BH).fill(C.navy);
-    for (let r = 0; r < 6; r++) f.rect(r * CW + 2, 0, CW - 4, BH).fill(r % 2 ? C.navyStripe : C.navyMid);
-    this.board.addChild(f, this.lines);
-    this.heat.texture = tex.column; this.heat.width = CW; this.heat.height = BH; this.heat.tint = C.gold; this.heat.blendMode = 'add'; this.heat.visible = false; this.board.addChild(this.heat);
-    for (let r = 0; r < 6; r++) { const reel = new Reel(this.cfg.strips_base[r]); reel.view.x = r * CW; this.reels.push(reel); this.board.addChild(reel.view); }
-    const shade = new Sprite(tex.shade); shade.width = BW; shade.height = BH; this.board.addChild(shade);
-    const bars = new Graphics(); for (let r = 1; r < 6; r++) bars.rect(r * CW - 2, 0, 4, BH).fill(0x2a357a).rect(r * CW - 1, 0, 1.5, BH).fill(0x78a4ff); this.board.addChild(bars);
-    const spots: [number, number][] = [], e = P - 9;
-    for (let i = 0; i <= 24; i++) spots.push([(BW / 24) * i, -e - 1]); for (let i = 1; i < 19; i++) spots.push([BW + e, (BH / 19) * i]); for (let i = 24; i >= 0; i--) spots.push([(BW / 24) * i, BH + e - 3]); for (let i = 18; i > 0; i--) spots.push([-e, (BH / 19) * i]);
-    spots.forEach(([x, y], i) => { const glow = new Sprite(tex.glow), core = new Graphics().circle(0, 0, 6).fill(0xffffff); glow.anchor.set(0.5); glow.blendMode = 'add'; glow.tint = 0xffc24d; for (const g of [new Graphics().circle(0, 1.5, 7).fill(0x7d0a43), glow, core]) { g.position.set(x, y); this.board.addChild(g); } this.bulbs.push({ glow, core, i }); });
-    for (const x of [-22, BW + 22]) { const s = new Sprite(tex.SCAT); s.anchor.set(0.5, 0.05); s.scale.set(0.25); s.position.set(x, -30); this.board.addChild(s); this.bells.push({ s, a: 0, v: 0 }); }
-    this.captionText.anchor.set(0.5); this.caption.addChild(this.captionBack, this.captionText); this.caption.position.set(BW / 2, BH + 4); this.caption.visible = false; this.board.addChild(this.pops, this.caption);
+    this.cabinet.texture = tex.cabinet; this.cabinet.scale.set(U / 2); this.cabinet.position.set(-WIN.x * U, -WIN.y * U);
+    this.cabinetTall = new NineSliceSprite({ texture: tex.cabinet_tall, leftWidth: 400, rightWidth: 400, topHeight: 760, bottomHeight: 360 }); this.cabinetTall.scale.set(U / 2); this.cabinetTall.position.copyFrom(this.cabinet.position);
+    this.heat.texture = tex.column; this.heat.width = CW; this.heat.tint = C.gold; this.heat.blendMode = 'add'; this.heat.visible = false; this.strip.addChild(this.lines, this.heat);
+    for (let r = 0; r < 6; r++) { const reel = new Reel(this.cfg.strips_base[r]); reel.view.x = r * CW; this.reels.push(reel); this.strip.addChild(reel.view); }
+    this.shade.texture = tex.shade; this.shade.alpha = 0.55; this.board.addChild(this.glass, this.strip, this.shade, this.bars, this.cabinet, this.cabinetTall);
+    for (const side of [0, 1]) for (let i = 0; i < 9; i++) { const glow = new Sprite(tex.glow); glow.anchor.set(0.5); glow.blendMode = 'add'; glow.tint = i % 3 ? 0xffc933 : 0xff5fb0; this.board.addChild(glow); this.bulbs.push({ glow, i, side, at: i / 8 }); }
+    for (let i = 0; i < 4; i++) { const t = new Sprite(tex.spark); t.anchor.set(0.5); t.blendMode = 'add'; t.visible = false; this.board.addChild(t); this.twinkles.push({ s: t, life: -i * 0.7 }); }
+    this.captionText.anchor.set(0.5); this.caption.addChild(this.captionBack, this.captionText); this.caption.visible = false; this.board.addChild(this.pops, this.caption);
+  }
+  /** Redraws everything whose size depends on the row height. */
+  private shape(tall: boolean) {
+    setCell(tall ? 112 : WIN.h * U / ROWS, tall ? 117 : 101); BH = CH * ROWS; for (const r of this.reels) r.resize();
+    const g = this.glass.clear().rect(-10, -14, BW + 20, BH + 26).fill(C.navy); for (let r = 0; r < 6; r++) g.rect(r * CW, -14, CW, BH + 26).fill(r % 2 ? 0x0b1048 : 0x080b38).rect(r * CW + 10, -14, CW - 20, BH + 26).fill({ color: 0x2a3cae, alpha: 0.1 }).rect(r * CW + 26, -14, CW - 52, BH + 26).fill({ color: 0x3a50d0, alpha: 0.1 });
+    this.bars.clear(); for (let r = 1; r < 6; r++) this.bars.rect(r * CW - 3, -10, 6, BH + 20).fill({ color: 0x1d4dff, alpha: 0.18 }).rect(r * CW - 1, -10, 2, BH + 20).fill({ color: 0x4b86ff, alpha: 0.75 });
+    this.shade.width = BW; this.shade.height = BH; this.heat.height = BH; const extra = BH - WIN.h * U; this.cabinet.visible = !tall; this.cabinetTall.visible = tall; this.cabinetTall.width = CAB.w * 2; this.cabinetTall.height = (CAB.tall + extra / U) * 2;
+    for (const b of this.bulbs) b.glow.position.set(((b.side ? 947 : 50) - WIN.x) * U, (178 * U) + b.at * (258 * U + extra)); this.caption.position.set(tall ? BW / 2 : BW * 0.25, BH + 8);
+    return tall ? CAB.tall * U + extra : CAB.h * U;
   }
 
+  /** Places everything. Publishes the cabinet's place to the page so the buttons line up with it. */
   layout() {
-    const { width: W, height: H } = this.app.screen, hud = document.getElementById('hud')?.offsetHeight ?? 96, short = H < 480, top = short ? 46 : 62, gap = short ? 14 : 36;
-    const tall = (this.tall = W < H * 1.02), w = tall ? 744 : 1090, room = H - top - hud - gap, h = tall ? Math.min(1060, Math.max(900, (room / (W - 8)) * w)) : 592, s = Math.min((W - 8) / w, room / h);
-    this.world.resize(W, H, hud); this.base = { s, x: (W - w * s) / 2, y: top + Math.max(0, (room - h * s) / 2) };
-    this.root.scale.set(s); this.root.position.set(this.base.x, this.base.y); this.cam.pivot.set(W / 2, H / 2); this.cam.position.set(W / 2, H / 2); this.cam.scale.set(1);
-    if (tall) { const by = h - 560; this.board.position.set(36, by); this.logoBox.position.set(W > 0 ? 360 : 0, 76); this.logoBox.scale.set(1.35); this.host.view.position.set(575, by - 34); this.host.view.scale.set(Math.min(0.95, (by - 150) / 320)); this.host.flip = 1; this.badge.position.set(215, by - 96); }
-    else { this.board.position.set(376, 42); this.logoBox.position.set(150, 64); this.logoBox.scale.set(0.84); this.host.view.position.set(166, (H - hud - this.base.y) / s + 5); this.host.view.scale.set(0.98); this.host.flip = -1; this.badge.position.set(166, 186); }
-    this.cameoRoom = !tall && this.base.x > 55; this.cameo.view.position.set(376 + BW - 40, 330); this.cameo.view.scale.set(0.8);
-    const k = Math.min(W / 760, H / 620, 1.35); this.titleBox.position.set(W / 2, tall ? H * 0.2 : H * 0.19); this.titleBox.scale.set(k);
+    const { width: W, height: H } = this.app.screen, tall = (this.tall = W < H * 1.2), ch = this.shape(tall), cw = CAB.w * U, css = document.documentElement.style; document.body.classList.toggle('tall', tall); document.body.classList.toggle('slim', !tall && W < H * 1.52);
+    const hud = tall ? this.hud.offsetHeight || 170 : 0, top = tall ? 62 : 4, room = H - top - hud - (tall ? 4 : 6), s = tall ? Math.min((W - 4) / cw, (room - 120) / ch) : Math.min(room / ch, (W * 0.74) / cw);
+    const left = (W - cw * s) / 2, y = tall ? top + room - ch * s : top + (room - ch * s) / 2, side = left / s, px = s * U;
+    this.base = { s, x: 0, y: 0 }; this.root.scale.set(s); this.root.position.set(0, 0); this.cam.pivot.set(W / 2, H / 2); this.cam.position.set(W / 2, H / 2); this.cam.scale.set(1);
+    this.board.position.set(left / s + WIN.x * U, y / s + WIN.y * U); this.world.resize(W, H, y + ch * s);
+    for (const [k, v] of [['--cx', left + 'px'], ['--cy', y + 'px'], ['--k', px + 'px'], ['--side', left + 'px']]) css.setProperty(k, v); this.follow = '';
+    if (tall) { const space = y - top; this.host.view.position.set((W * 0.5) / s, (y + 26 * px) / s); this.host.view.scale.set(Math.min(1.05 / s, (space - 44) / 318 / s)); this.host.flip = 1; this.badge.position.set((W * 0.5) / s, (top + 30) / s); this.badge.scale.set(Math.min(1, (W * 0.66) / 330) / s); }
+    else { this.host.view.position.set(side / 2, (H - 8) / s); this.host.view.scale.set(Math.min((left * 0.93) / 300, (H * 0.46) / 300) / s); this.host.flip = -1; this.badge.position.set((W - left / 2) / s, (H * 0.3) / s); this.badge.scale.set(Math.min(1.1, (left - 14) / 322) / s); }
+    this.cameoRoom = !tall && left > 170; this.cameo.view.scale.set(0.8);
+    const k = tall ? Math.min((W * 0.96) / 600, (H * 0.34) / 250) : Math.min((W * 0.6) / 600, (H * 0.4) / 230); this.titleBox.position.set(W / 2, tall ? H * 0.22 : H * 0.235); this.titleBox.scale.set(k);
     // Wide screens: one line below the Play button band. Tall screens: a family photo in three rows, standing above the Play button.
-    const aw = tall ? Math.min(W * 0.52, H * 0.27) : Math.min(W / 4.2, H * 0.31, 290);
-    this.cast.forEach((a, i) => { const d = Math.abs(i - 2); a.view.zIndex = 5 - d; if (tall) { a.view.position.set(W / 2 + (i - 2) * aw * (d === 2 ? 0.27 : 0.5), H - 128 - [0, 0.3, 0.86][d] * aw); a.view.scale.set((aw / 320) * [1.1, 1, 0.9][d]); } else { a.view.position.set(W / 2 + (i - 2) * Math.min(W / 5.1, aw * 0.84), H); a.view.scale.set((aw / 320) * [1.22, 1.05, 0.95][d]); } });
-    this.hung[0].visible = !tall;
+    const aw = tall ? Math.min(W * 0.52, H * 0.27) : Math.min(W / 4.2, H * 0.34, 330);
+    this.cast.forEach((a, i) => { const d = Math.abs(i - 2); a.view.zIndex = 5 - d; if (tall) { a.view.position.set(W / 2 + (i - 2) * aw * (d === 2 ? 0.27 : 0.5), H - 138 - [0, 0.3, 0.86][d] * aw); a.view.scale.set((aw / 320) * [1.1, 1, 0.9][d]); } else { a.view.position.set(W / 2 + (i - 2) * Math.min(W / 5.1, aw * 0.84), H - 6); a.view.scale.set((aw / 320) * [1.22, 1.05, 0.95][d]); } });
     for (const c of this.shows) c();
+    dispatchEvent(new Event('stagelayout'));
+  }
+  /** On wide screens the buttons are part of the cabinet, so they move with it. */
+  private pin() {
+    const { width: W, height: H } = this.app.screen, c = this.cam, t = this.tall ? 'none' : `translate(${(c.position.x - W / 2).toFixed(1)}px,${(c.position.y - H / 2).toFixed(1)}px) scale(${c.scale.x.toFixed(4)})`; if (t !== this.follow) { this.follow = t; this.hud.style.transform = t; }
   }
   private tick(dt: number) {
     const H = this.app.screen.height, beat = sound.beat(); this.t += dt; for (const r of this.reels) r.tick(dt);
-    this.world.tick(dt, beat); this.fx.tick(dt, H); this.host.tick(dt); if (this.cameo.view.visible) this.cameo.tick(dt); if (this.titleBox.visible) { for (const a of this.cast) a.tick(dt); if (!this.calm) this.titleLogo.wave(beat, 16); }
+    this.world.tick(dt, beat); this.fx.tick(dt, H); this.host.tick(dt); if (this.cameo.view.visible) this.cameo.tick(dt); if (this.titleBox.visible) { for (const a of this.cast) a.tick(dt); if (!this.calm) { this.titleLogo.y = -Math.abs(Math.sin(beat * Math.PI)) * 5; this.titleLogo.rotation = Math.sin(beat * Math.PI * 0.5) * 0.012; } }
+    if (this.root.visible) this.pin();
     for (const b of this.bulbs) {
       const a = this.calm ? 0.6 : this.bulbMode === 'spin' ? Math.max(0.12, Math.sin(b.i * 0.42 - this.t * 11)) : this.bulbMode === 'win' ? 0.5 + 0.5 * Math.sin(b.i * Math.PI + this.t * 9) : 0.28 + 0.6 * Math.max(0, Math.sin(b.i * 0.38 - this.t * 2.2)) ** 2;
-      b.glow.alpha = a; b.glow.scale.set(0.2 + a * 0.2); b.core.tint = a > 0.45 ? 0xfff6cf : 0xffb84d;
+b.glow.alpha = a * 0.75; b.glow.scale.set(0.5 + a * 0.3, 0.7 + a * 0.5);
     }
     if (this.calm) return;
-    for (const b of this.bells) { b.v += (-b.a * 60 - b.v * 1.5) * dt; b.a += b.v * dt; b.s.rotation = b.a + Math.sin(beat * Math.PI) * 0.04; }
-    this.hung.forEach((s, i) => { s.rotation = Math.sin(beat * Math.PI + i) * 0.16; }); this.logo.wave(beat, 4);
+    for (const t of this.twinkles) { if ((t.life -= dt) < -1.2) { t.life = 0.7; t.s.position.set((240 + Math.random() * 550 - WIN.x) * U, (30 + Math.random() * 130 - WIN.y) * U); } t.s.visible = t.life > 0; const q = Math.sin((Math.max(0, t.life) / 0.7) * Math.PI); t.s.scale.set(q * 0.95); t.s.rotation = t.life * 1.5; }
+    this.hung.forEach((s, i) => { s.rotation = Math.sin(beat * Math.PI + i) * 0.16; });
     if (this.hotReel !== null) { this.heat.alpha = 0.55 + 0.35 * Math.sin(this.t * 10); if (Math.random() < 0.6) { const p = this.at(this.hotReel, 4, Math.random() * CW - CW / 2, 40); this.fx.ember(p.x, p.y); } }
-    if (this.cameoRoom && this.root.visible && !this.titleBox.visible && !this.shows.length && (this.cameoIn -= dt) < 0) this.peek();
+    if (this.cameoRoom && !this.badge.visible && this.root.visible && !this.titleBox.visible && !this.shows.length && (this.cameoIn -= dt) < 0) this.peek();
   }
   /** Someone leans out from behind the reels for a look. */
   private peek() {
-    this.cameoIn = 16 + Math.random() * 14; const who = PEOPLE.filter(p => p !== this.host.who)[Math.floor(Math.random() * 4)], v = this.cameo.view, out = 376 + BW + 30 + Math.min(70, this.base.x / this.base.s - 30);
-    v.visible = true; v.y = 260 + Math.random() * 240; v.x = 376 + BW - 90; v.rotation = 0; this.cameo.play((['glance', 'think', 'smug', 'wow'] as Pose[])[Math.floor(Math.random() * 4)], 3, who);
-    gsap.timeline().to(v, { x: out, rotation: 0.16, duration: 0.5, ease: 'back.out(1.5)' }, 0.2).to(v, { x: 376 + BW - 90, rotation: 0, duration: 0.3, ease: 'power2.in' }, 3).add(() => { v.visible = false; });
+    this.cameoIn = 16 + Math.random() * 14; const who = PEOPLE.filter(p => p !== this.host.who)[Math.floor(Math.random() * 4)], v = this.cameo.view, edge = this.board.x + BW + 10, out = edge + 125;
+    v.visible = true; v.y = this.board.y + 220 + Math.random() * 110; v.x = edge - 110; v.rotation = 0; this.cameo.play((['glance', 'think', 'smug', 'wow'] as Pose[])[Math.floor(Math.random() * 4)], 3, who);
+    gsap.timeline().to(v, { x: out, rotation: 0.16, duration: 0.5, ease: 'back.out(1.5)' }, 0.2).to(v, { x: edge - 110, rotation: 0, duration: 0.3, ease: 'power2.in' }, 3).add(() => { v.visible = false; });
   }
 
   /* ---------- title and entrance ---------- */
-  title() { this.titleBox.visible = true; this.root.visible = false; this.cast.forEach((a, i) => { a.view.visible = true; a.play((['happy', 'smug', 'yes', 'cool', 'grump'] as Pose[])[i], 2); }); if (!this.calm) { this.titleLogo.pop(); gsap.from(this.cast.map(a => a.view), { y: this.app.screen.height + 360, duration: 0.7, stagger: 0.09, ease: 'back.out(1.3)', delay: 0.25 }); } }
+  title() { this.titleBox.visible = true; this.root.visible = false; this.cast.forEach((a, i) => { a.view.visible = true; a.play((['happy', 'smug', 'yes', 'cool', 'grump'] as Pose[])[i], 2); }); if (!this.calm) { gsap.from(this.titleBox.scale, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1,0.55)' }); gsap.from(this.cast.map(a => a.view), { y: this.app.screen.height + 360, duration: 0.7, stagger: 0.09, ease: 'back.out(1.3)', delay: 0.25 }); } }
   cheer() { this.cast.forEach((a, i) => { if (Math.random() < 0.4) a.play((['laugh', 'happy', 'wink', 'yes'] as Pose[])[(i + Math.floor(this.t)) % 4], 1.5); }); }
   async enter() {
     const H = this.app.screen.height;
     if (!this.calm) {
-      this.cast.forEach(a => a.play('yes', 1)); await gsap.to([...this.cast.map(a => a.view), this.titleBox], { y: (i: number) => (i < 5 ? H + 420 : -260), duration: 0.45, stagger: 0.03, ease: 'back.in(1.4)' });
+      this.cast.forEach(a => a.play('yes', 1)); await gsap.to([...this.cast.map(a => a.view), this.titleBox], { y: (i: number) => (i < 5 ? H + 420 : -H * 0.4), duration: 0.45, stagger: 0.03, ease: 'back.in(1.4)' });
       this.titleBox.visible = false; this.root.visible = true; this.cast.forEach(a => { a.view.visible = false; }); this.layout();
-      const y = this.board.y, hy = this.host.view.y; this.host.view.y = hy + 420; sfx.whoosh(); this.logo.pop();
-      await gsap.from(this.board, { y: y - 900, duration: 0.75, ease: 'bounce.out', onStart: () => { setTimeout(() => { sfx.stop(0); this.shake(9); this.swing(5); }, 270); } });
+      const y = this.board.y, hy = this.host.view.y; this.host.view.y = hy + 420; sfx.whoosh();
+      await gsap.from(this.board, { y: y - 1300, duration: 0.8, ease: 'bounce.out', onStart: () => { setTimeout(() => { sfx.stop(0); this.shake(9); }, 270); } });
       gsap.to(this.host.view, { y: hy, duration: 0.55, ease: 'back.out(1.6)' });
     } else { this.root.visible = true; this.titleBox.visible = false; this.cast.forEach(a => { a.view.visible = false; }); }
   }
-  boardRect() { const p = this.at(0, 0, -CW / 2 - 26, -CH / 2 - 30), s = this.base.s; return { x: p.x, y: p.y, w: (BW + 52) * s, h: (BH + 58) * s }; }
+  boardRect() { const p = this.at(0, 0, -CW / 2 - 6, -CH / 2 - 6), s = this.base.s; return { x: p.x, y: p.y, w: (BW + 12) * s, h: (BH + 12) * s }; }
   /** Screen position of a cell. */
   at(r: number, y: number, dx = 0, dy = 0) { const { s, x, y: top } = this.base; return { x: x + (this.board.x + (r + 0.5) * CW + dx) * s, y: top + (this.board.y + (y + 0.5) * CH + dy) * s }; }
 
   /* ---------- spinning ---------- */
   mode(free: boolean) { this.reels.forEach((r, i) => r.useStrip((free ? this.cfg.strips_free : this.cfg.strips_base)[i])); this.world.night(free); sound.mixtape(free); this.host.dance = free ? 1 : 0; if (!free) this.badge.visible = false; }
   setBadge(now: number, total: number, mult: number) {
-    this.badge.visible = true; this.badgeText.text = `Free spin ${now} of ${total}  ×${mult}`; this.badgeText.scale.set(1); this.badgeText.scale.set(Math.min(1, 264 / this.badgeText.width)); this.dots.clear(); const n = Math.min(total, 24), gap = Math.min(18, 250 / n);
-    for (let i = 0; i < n; i++) this.dots.circle((i - (n - 1) / 2) * gap, 17, Math.min(6, gap * 0.38)).fill(i < now ? C.gold : 0x8d0b49); if (!this.calm) gsap.fromTo(this.badge.scale, { x: 1.14, y: 1.14 }, { x: 1, y: 1, duration: 0.4, ease: 'back.out(3)' });
+    this.badge.visible = true; this.badgeText.text = `Free spin ${now} of ${total}  ×${mult}`; this.badgeText.scale.set(1); this.badgeText.scale.set(Math.min(1, 258 / this.badgeText.width)); this.dots.clear(); const n = Math.min(total, 24), gap = Math.min(18, 250 / n);
+    for (let i = 0; i < n; i++) this.dots.circle((i - (n - 1) / 2) * gap, 17, Math.min(6, gap * 0.38)).fill(i < now ? C.gold : 0x4a0127); if (!this.calm) gsap.fromTo(this.badgeText, { y: -22 }, { y: -14, duration: 0.4, ease: 'back.out(3)' });
   }
-  spinning() { this.bulbMode = 'spin'; this.swing(-2.5); }
+  spinning() { this.bulbMode = 'spin'; }
   settled() { this.bulbMode = 'idle'; }
-  swing(v: number) { this.bells.forEach((b, i) => { b.v += v * (i ? -1 : 1); }); }
-  landed(reel: number) { if (this.calm) return; this.swing(0.8 + reel * 0.25); gsap.killTweensOf(this.board.pivot); gsap.fromTo(this.board.pivot, { y: -5 }, { y: 0, duration: 0.3, ease: 'elastic.out(1.2,0.4)' }); for (const dx of [-34, 0, 34]) { const p = this.at(reel, 4, dx, 46); this.fx.burst(p.x, p.y, 2, 0xffd9a0, 110, 14); } }
+  landed(reel: number) { if (this.calm) return; gsap.killTweensOf(this.strip.pivot); gsap.fromTo(this.strip.pivot, { y: -5 }, { y: 0, duration: 0.3, ease: 'elastic.out(1.2,0.4)' }); for (const dx of [-34, 0, 34]) { const p = this.at(reel, 4, dx, 46); this.fx.burst(p.x, p.y, 2, 0xffd9a0, 110, 14); } }
   private landings: { end: () => void; anim: gsap.core.Animation }[] = [];
   /** A special symbol lands. */
   ring(reel: number, row: number, wild = false) {
@@ -169,10 +185,10 @@ export class Scene {
     gsap.fromTo(s.scale, { x: k * 1.5, y: k * 1.5 }, { x: k, y: k, duration: 0.7, ease: 'elastic.out(1,0.35)' }); gsap.fromTo(s, { rotation: -0.5 }, { rotation: 0, duration: 1, ease: 'elastic.out(1.2,0.25)' });
   }
   /** Glow on a reel that could still complete three earrings. Only used when two have really landed. */
-  hot(reel: number | null) { this.hotReel = reel; this.heat.visible = reel !== null; if (reel !== null) this.heat.x = reel * CW; if (!this.calm) gsap.to(this.cam.scale, { x: reel === null ? 1 : 1.045, y: reel === null ? 1 : 1.045, duration: 0.4, ease: 'power2.out' }); }
+  hot(reel: number | null) { this.hotReel = reel; this.heat.visible = reel !== null; if (reel !== null) this.heat.x = reel * CW; if (!this.calm) gsap.to(this.cam.scale, { x: reel === null ? 1 : this.tall ? 1.04 : 1.012, y: reel === null ? 1 : this.tall ? 1.04 : 1.012, duration: 0.4, ease: 'power2.out' }); }
   shake(px: number) { if (this.calm) return; const { width: W, height: H } = this.app.screen; gsap.killTweensOf(this.cam.position); gsap.fromTo(this.cam.position, { x: W / 2 + px, y: H / 2 - px * 0.6 }, { x: W / 2, y: H / 2, duration: 0.5, ease: 'elastic.out(1.6,0.18)' }); }
   react(pose: Pose, seconds = 2.5, who?: string) { this.host.play(pose, seconds, who); }
-  say(text: string, seconds?: number) { if (!(this.tall && this.badge.visible)) this.host.say(text, seconds); }
+  say(text: string, seconds?: number) { if (!(this.tall && this.badge.visible) && !document.body.classList.contains('slim')) this.host.say(text, seconds); }
 
   /* ---------- wins ---------- */
   private cellsOf(w: LineWin) { return this.cfg.paylines[w.line].slice(0, w.count).map((y, r) => [r, y - 1] as const); }
@@ -226,7 +242,7 @@ export class Scene {
       }
     };
     gsap.killTweensOf(this.lines); if (animate && !this.calm && wins.length) { const o = { a: 0 }; this.anims.push(gsap.to(o, { a: 1, duration: 0.45, ease: 'power1.inOut', onUpdate: () => draw(o.a, wins.length < 6) })); } else draw(1);
-    this.captionText.text = caption; const cw = this.captionText.width + 44; this.captionBack.clear().roundRect(-cw / 2, -22, cw, 44, 22).fill(C.gold).stroke({ color: C.night, width: 5 }); this.caption.visible = !!caption;
+    this.captionText.text = caption; const cw = this.captionText.width + 44; this.captionBack.clear().roundRect(-cw / 2, -22, cw, 44, 22).fill(C.gold).stroke({ color: 0xffffff, width: 3 }).roundRect(-cw / 2 + 8, -17, cw - 16, 12, 6).fill({ color: 0xffffff, alpha: 0.35 }); this.caption.visible = !!caption;
   }
   only(w: LineWin | null) { const lit = new Set(w ? this.cellsOf(w).map(c => c.join()) : []); for (const [key, v] of this.winners) { const on = w ? lit.has(key) : v.sym === 'SCAT'; v.box.visible = on; this.reels[v.r].cell(v.y).alpha = on ? 0 : 0.28; } }
   clearWins() { for (const l of this.landings) { l.anim.kill(); l.end(); } this.landings = []; this.anims.forEach(a => a.kill()); this.anims = []; for (const v of this.winners.values()) v.box.destroy({ children: true }); this.winners.clear(); this.lines.clear(); this.caption.visible = false; this.bulbMode = 'idle'; for (const r of this.reels) r.reset(); }
@@ -242,36 +258,34 @@ export class Scene {
   }
   /** Full-screen moment with dancing cast, turning rays and a live counter. */
   show(title: string, people: string[], amount: string, level = 0): Show {
-    const box = new Container(), dim = new Graphics(), mid = new Container(), rays = new Graphics(), glow = new Sprite(tex.glow); let word = new WordArt(title, 128, 16), lv = level; const sum = label(amount, 84, C.cream, C.night, 18); sum.anchor.set(0.5); sum.y = 196;
+    const box = new Container(), dim = new Graphics(), mid = new Container(), rays = new Graphics(), glow = new Sprite(tex.glow); let word = new WordArt(title, 118, 16), lv = level; const sum = new Amount(amount, 104); sum.y = 222;
     for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.2832; rays.poly([0, 0, Math.cos(a) * 1300, Math.sin(a) * 1300, Math.cos(a + 0.22) * 1300, Math.sin(a + 0.22) * 1300]).fill({ color: i % 2 ? 0xff5fb0 : 0xffc933, alpha: 0.3 }); } rays.y = -60; glow.anchor.set(0.5); glow.scale.set(6); glow.tint = 0xffb52e; glow.blendMode = 'add'; glow.alpha = 0.55; glow.y = -60;
     const acts = people.map((p, i) => { const a = new Actor(p, undefined, i * 0.25); a.calm = this.calm; a.dance = 2.4; const n = people.length, f = i - (n - 1) / 2; a.view.position.set(f * 175, 64 + Math.abs(f) * 14); a.view.scale.set(n > 1 ? 0.84 : 1.12); return a; });
     acts.sort((a, b) => Math.abs(b.view.x) - Math.abs(a.view.x)); word.y = 88; mid.addChild(rays, glow, ...acts.map(a => a.view), word, sum); box.addChild(dim, mid); this.app.stage.addChildAt(box, this.app.stage.getChildIndex(this.fx.view));
-    const fit = () => { const { width: W, height: H } = this.app.screen; dim.clear().rect(0, 0, W, H).fill({ color: 0x12062f, alpha: 0.78 }); mid.position.set(W / 2, H * 0.44); mid.scale.set(Math.min(1.25, W / Math.max(620, word.span + 60), H / 740)); }; fit(); this.shows.push(fit);
+    const fit = () => { const { width: W, height: H } = this.app.screen; dim.clear().rect(0, 0, W, H).fill({ color: 0x12062f, alpha: 0.78 }); const room = this.tall ? H - this.hud.offsetHeight : this.at(0, ROWS - 1, 0, CH / 2).y - 6, k = Math.min(1.25, (W - 12) / Math.max(620, word.span + 90), room / 640); mid.scale.set(k); mid.position.set(W / 2, (this.tall ? (room - 640 * k) / 2 : 0) + 345 * k); }; fit(); this.shows.push(fit);
     const P: Pose[] = ['laugh', 'yes', 'happy', 'laugh', 'wink']; let n = 0; const cheer = () => acts.forEach((a, i) => a.play(P[(n + i) % P.length], 9)); cheer(); const clock = setInterval(() => { n++; cheer(); }, 850);
     const tick = () => { const dt = Math.min(0.05, this.app.ticker.deltaMS / 1000); for (const a of acts) a.tick(dt); if (!this.calm) { rays.rotation += dt * 0.35; word.wave(sound.beat(), 12); } }; this.app.ticker.add(tick);
     if (!this.calm) { word.pop(); gsap.from(dim, { alpha: 0, duration: 0.2 }); gsap.from(acts.map(a => a.view), { y: 560, duration: 0.55, stagger: 0.07, ease: 'back.out(1.6)' }); gsap.from(sum.scale, { x: 0, y: 0, duration: 0.4, delay: 0.3, ease: 'back.out(2)' }); }
     return {
-      set: a => { sum.text = a; },
-      title: (t, l) => { if (l <= lv) return; lv = l; const i = mid.getChildIndex(word); word.free(); word = new WordArt(t, 128, 16); word.y = 88; mid.addChildAt(word, i); fit(); sfx.tier(); if (!this.calm) { word.pop(); gsap.fromTo(mid, { rotation: 0.05 }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1.4,0.3)' }); const { width: W, height: H } = this.app.screen; this.fx.burst(W / 2, H * 0.45, 46, 0xffe08a, 900, 44); } },
+      set: a => { sum.set(a); },
+      title: (t, l) => { if (l <= lv) return; lv = l; const i = mid.getChildIndex(word); word.free(); word = new WordArt(t, 118, 16); word.y = 88; mid.addChildAt(word, i); fit(); sfx.tier(); if (!this.calm) { word.pop(); gsap.fromTo(mid, { rotation: 0.05 }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1.4,0.3)' }); const { width: W, height: H } = this.app.screen; this.fx.burst(W / 2, H * 0.45, 46, 0xffe08a, 900, 44); } },
       close: () => { clearInterval(clock); this.app.ticker.remove(tick); this.shows = this.shows.filter(x => x !== fit); const end = () => { for (const a of acts) a.dispose(); still([dim, sum.scale, mid, box]); word.free(); box.destroy({ children: true }); }; if (this.calm) end(); else gsap.to(box, { alpha: 0, duration: 0.22, onComplete: end }); },
     };
   }
   /** The mixtape goes into the deck and night falls. */
   tape(title: string, sub: string, who: string, wait: (ms: number) => Promise<void>, flip: () => void) {
-    const box = new Container(), dim = new Graphics(), t = new Container(), g = new Graphics(), spools: Graphics[] = [];
-    g.roundRect(-270, -165, 540, 338, 30).fill(0x0c0427).roundRect(-270, -172, 540, 336, 30).fill(0x2e2b3d).roundRect(-262, -166, 524, 12, 8).fill({ color: 0xffffff, alpha: 0.2 }).roundRect(-232, -142, 464, 214, 18).fill(C.cream).rect(-232, -58, 464, 26).fill(C.magenta).rect(-232, -32, 464, 20).fill(C.orange).rect(-232, -12, 464, 14).fill(C.gold).roundRect(-150, -50, 300, 96, 48).fill(0x1a1726).roundRect(-52, -34, 104, 64, 8).fill(0x4a3a2c).poly([-150, 164, -122, 92, 122, 92, 150, 164]).fill(0x1f1c2c);
-    for (const [x, y] of [[-240, -142], [240, -142], [-240, 138], [240, 138]]) g.circle(x, y, 8).fill(0x8f8aa5); t.addChild(g);
-    for (const x of [-100, 100]) { const s = new Graphics().circle(0, 0, 38).fill(0xffffff); for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; s.poly([Math.cos(a - 0.2) * 16, Math.sin(a - 0.2) * 16, Math.cos(a - 0.12) * 29, Math.sin(a - 0.12) * 29, Math.cos(a + 0.12) * 29, Math.sin(a + 0.12) * 29, Math.cos(a + 0.2) * 16, Math.sin(a + 0.2) * 16]).fill(0x1a1726); } s.circle(0, 0, 17).fill(0x1a1726); s.position.set(x, -2); t.addChild(s); spools.push(s); }
-    const a = label(title, 46, 0x3b1027, 0x3b1027, 0), b = label(sub, 30, C.cream, C.night, 6); a.anchor.set(0.5); b.anchor.set(0.5); a.position.set(0, -101); b.position.set(0, 126); t.addChild(a, b);
-    const face = new Actor(who); face.calm = this.calm; face.dance = 2; face.play('yes', 9); face.view.position.set(0, -165); face.view.scale.set(0.8); t.addChildAt(face.view, 0);
+    const box = new Container(), dim = new Graphics(), t = new Container(), tape = new Sprite(tex.cassette), glow = new Sprite(tex.glow), word = new WordArt(title, 74), plate = new NineSliceSprite({ texture: tex.capsule, leftWidth: 84, rightWidth: 84, topHeight: 80, bottomHeight: 84 }), b = label(sub, 32, C.cream, 0x4a0127, 6);
+    glow.anchor.set(0.5); glow.scale.set(8); glow.tint = 0xff3fa8; glow.blendMode = 'add'; glow.alpha = 0.7; tape.anchor.set(0.5); tape.scale.set(0.74); tape.y = -10; word.y = 120; word.scale.set(Math.min(1, 560 / word.span));
+    plate.width = (b.width + 110) * 2; plate.height = 156; plate.scale.set(0.5); plate.position.set(-plate.width / 4, 168); b.anchor.set(0.5); b.y = 205; t.addChild(glow, tape, word, plate, b);
+    const face = new Actor(who); face.calm = this.calm; face.dance = 2; face.play('yes', 9); face.view.position.set(0, -112); face.view.scale.set(0.85); t.addChildAt(face.view, 1);
     box.addChild(dim, t); this.app.stage.addChildAt(box, this.app.stage.getChildIndex(this.fx.view));
-    const fit = () => { const { width: W, height: H } = this.app.screen; dim.clear().rect(0, 0, W, H).fill({ color: 0x12062f, alpha: 0.7 }); const room = H - (document.getElementById('hud')?.offsetHeight ?? 96) - 34, k = Math.min(1.1, W / 600, room / 610); t.position.set(W / 2, room / 2 + 130 * k); t.scale.set(k); }; fit(); this.shows.push(fit);
-    const tick = () => { const dt = Math.min(0.05, this.app.ticker.deltaMS / 1000); face.tick(dt); if (!this.calm) for (const s of spools) s.rotation += dt * 4.5; }; this.app.ticker.add(tick);
+    const fit = () => { const { width: W, height: H } = this.app.screen; dim.clear().rect(0, 0, W, H).fill({ color: 0x12062f, alpha: 0.7 }); const room = this.tall ? H - this.hud.offsetHeight : this.at(0, ROWS - 1, 0, CH / 2).y - 6, k = Math.min(1.1, W / 620, room / 655); t.position.set(W / 2, (this.tall ? (room - 655 * k) / 2 : 0) + 405 * k); t.scale.set(k); }; fit(); this.shows.push(fit);
+    const tick = () => { const dt = Math.min(0.05, this.app.ticker.deltaMS / 1000); face.tick(dt); if (!this.calm) { tape.rotation = Math.sin(this.t * 2.6) * 0.05; word.wave(sound.beat(), 6); } }; this.app.ticker.add(tick);
     return (async () => {
       const k = t.scale.x; if (!this.calm) { gsap.from(t, { y: -500, rotation: -0.6, duration: 0.7, ease: 'back.out(1.2)' }); gsap.from(dim, { alpha: 0, duration: 0.3 }); }
       await wait(700); sfx.tape(); this.shake(8); await wait(1500);
       if (!this.calm) { gsap.to(t.scale, { x: k * 0.25, y: k * 0.25, duration: 0.35, ease: 'power2.in' }); gsap.to(t, { y: this.app.screen.height + 120, duration: 0.35, ease: 'power2.in' }); await wait(340); }
-      sfx.tape(); flip(); this.shake(14); this.app.ticker.remove(tick); this.shows = this.shows.filter(x => x !== fit); still([t, t.scale, dim]); face.dispose(); box.destroy({ children: true });
+      sfx.tape(); flip(); this.shake(14); this.app.ticker.remove(tick); this.shows = this.shows.filter(x => x !== fit); still([t, t.scale, dim]); face.dispose(); word.free(); box.destroy({ children: true });
     })();
   }
 }

@@ -2,7 +2,10 @@ import { gsap } from 'gsap';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { ROWS } from '../../shared/engine.ts';
 import { tex } from './art.ts';
-export const CW = 112, CH = 104, FIT = 98;
+export const CW = 112;
+/** Row height and symbol size follow the cabinet: shorter rows on wide screens, square ones on phones. */
+export let CH = 93.6, FIT = 100;
+export function setCell(h: number, fit: number) { CH = h; FIT = fit; }
 const EXTRA = 2, BLUR_AT = 13; // cells per second
 
 /** One reel. `pos` counts cells travelled; the symbol with index n sits at row (pos - n). */
@@ -14,10 +17,11 @@ export class Reel {
   private pos = 0; private speed = 0; private at = 0; private was = 0; private when = 0; private blur = false;
   private motion: gsap.core.Animation | null = null; private settle: gsap.core.Timeline | null = null;
   constructor(private strip: string[]) {
-    const mask = new Graphics().rect(0, 0, CW, CH * ROWS).fill(0xffffff);
-    this.view.addChild(mask); this.view.mask = mask;
+    this.view.addChild(this.window); this.view.mask = this.window; this.resize();
     for (let i = 0; i < ROWS + EXTRA; i++) { const s = new Sprite(); s.anchor.set(0.5); this.view.addChild(s); this.cells.push({ s, n: NaN, blur: false }); }
   }
+  private window = new Graphics();
+  resize() { this.window.clear().rect(0, 0, CW, CH * ROWS).fill(0xffffff); if (this.known.size) this.draw(true); }
   useStrip(strip: string[]) { this.strip = strip; }
   private symbol(n: number) {
     let s = this.known.get(n);
@@ -33,7 +37,7 @@ export class Reel {
       const n = top - i, c = this.cells[((n % N) + N) % N];
       if (c.n !== n || c.blur !== this.blur || force) {
         c.n = n; c.blur = this.blur; const name = this.symbol(n); c.s.texture = tex[this.blur ? name + '-blur' : name];
-        if (this.blur) { c.s.width = FIT; c.s.height = 128; } else c.s.scale.set(FIT / 288);
+        if (this.blur) { c.s.width = FIT; c.s.height = CH * 1.25; } else c.s.scale.set(FIT / 288);
         c.s.alpha = 1; c.s.rotation = 0;
       }
       c.s.position.set(CW / 2, (this.pos - n + 0.5) * CH);

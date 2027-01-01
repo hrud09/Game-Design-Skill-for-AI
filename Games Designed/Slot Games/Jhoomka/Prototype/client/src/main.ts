@@ -32,7 +32,7 @@ function setPhase(p: Phase) {
   phase = p; const idle = p === 'ready', i = S.bets.indexOf(bet);
   ui.down.disabled = !idle || i <= 0; ui.up.disabled = !idle || i >= S.bets.length - 1 || S.bets[i + 1] > balance;
   ui.spin.disabled = p === 'choosing' || p === 'guide' || p === 'title' || p === 'loading'; $<HTMLButtonElement>('replay').disabled = !idle; ui.spin.classList.toggle('busy', p === 'spinning' || p === 'showing');
-  ui.label.textContent = p === 'spinning' ? 'Stop' : p === 'showing' ? 'Skip' : 'Spin';
+  ui.label.textContent = p === 'spinning' ? 'Stop' : p === 'showing' ? 'Skip' : 'Spin'; ui.spin.dataset.word = ui.label.textContent.toLowerCase();
   for (const id of ['forceBonus', 'forceBig', 'addCoins']) $<HTMLButtonElement>(id).disabled = !idle;
 }
 const setBalance = (n: number) => { balance = n; $('balance').textContent = fmt(n); };
@@ -179,9 +179,9 @@ function choose(): Promise<number> {
   const d = $<HTMLDialogElement>('choice'), box = $('cards'); box.replaceChildren();
   return new Promise(ok => {
     S.config.free_spin_paths.forEach((p, i) => {
-      const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', ['#0c8f8b', '#c2126a', '#b8570a'][i]);
+      const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', ['#0a8fb4', '#c40f66', '#d98200'][i]);
       const who = ['CUR', 'FLO', 'FAT'][i];
-      b.innerHTML = `<img src="${symbolPath(who)}" alt=""><div class="tape"><div class="label">The ${NAMES[who]}’s mix</div><div class="window"><i></i><i></i></div></div><strong>${p.spins} spins</strong><span>every win ×${p.multiplier}</span><em>${['Steady', 'Lively', 'Wild'][i]}</em>`;
+      b.innerHTML = `<img src="${symbolPath(who)}" alt=""><span class="label">The ${NAMES[who]}’s mix</span><strong>${p.spins}</strong><span>free spins</span><b>Wins ×${p.multiplier}</b><em>${['Steady', 'Lively', 'Wild'][i]}</em>`;
       b.onmouseenter = b.onfocus = () => { sfx.pop(); };
       b.onclick = () => { sfx.stamp(); d.close(); ok(i); }; box.append(b);
     });
@@ -215,7 +215,7 @@ const DEMO = [['ROS', 'SCAT', 'HER', 'K', 'CAR'], ['PHO', 'FLO', 'HER', 'MOT', '
 function guide(first: boolean): Promise<boolean> {
   setPhase('guide'); clearInterval(cycling); scene.clearWins(); scene.host.quiet(); const back = shown; scene.reels.forEach((r, i) => r.show(DEMO[i]));
   const box = $('guide'), hole = $('hole'), next = $<HTMLButtonElement>('guideNext'), rect = (id: string) => { const b = $(id).getBoundingClientRect(); return { x: b.x - 8, y: b.y - 8, w: b.width + 16, h: b.height + 16 }; };
-  const betBox = () => { const a = $('betDown').getBoundingClientRect(), b = $('betUp').getBoundingClientRect(); return { x: a.x - 8, y: a.y - 12, w: b.right - a.x + 16, h: a.height + 24 }; };
+  const betBox = () => { const b = document.querySelector('.bet')!.getBoundingClientRect(); return { x: b.x - 6, y: b.y - 6, w: b.width + 12, h: b.height + 12 }; };
   const steps: [string, string, () => { x: number; y: number; w: number; h: number }, () => void][] = [
     ['HER-happy', 'Match three or more from the left reel and you win. The love letter is wild, so it fills in for almost anything.', () => scene.boardRect(), () => { const w = [{ line: 0, symbol: 'HER', count: 4, amount: 0 }]; scene.highlight(w, false, DEMO, true); scene.trace(w, '', true); sfx.small(); }],
     ['CUR-wow', 'Three earrings anywhere start free spins. You choose who plays the music.', () => scene.boardRect(), () => { scene.highlight([], true, DEMO, true); scene.trace([]); sfx.scatter(3); }],
@@ -225,10 +225,10 @@ function guide(first: boolean): Promise<boolean> {
   return new Promise(done => {
     let i = 0; const place = () => { const q = steps[i][2](); Object.assign(hole.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px' }); hole.classList.toggle('round', i === 3); $('coach').classList.toggle('low', i < 2); };
     const show = () => { const [face, text, , go] = steps[i]; const sym = face.split('-')[0]; $<HTMLImageElement>('coachFace').src = symbolPath(sym); $('guideText').textContent = text; $('guideStep').textContent = `${i + 1} of ${steps.length}`; next.textContent = i < 3 ? 'Next' : first ? 'Spin' : 'Done'; place(); go(); next.focus(); if (!prefs.calm) $('coach').animate([{ translate: '0 26px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.5,.5,1)' }); };
-    const end = (go: boolean) => { box.hidden = true; removeEventListener('resize', place); scene.clearWins(); scene.reels.forEach((r, k) => r.show(back[k])); prefs.guided = true; save(); setPhase('ready'); done(go); };
+    const end = (go: boolean) => { box.hidden = true; removeEventListener('stagelayout', place); scene.clearWins(); scene.reels.forEach((r, k) => r.show(back[k])); prefs.guided = true; save(); setPhase('ready'); done(go); };
     next.onclick = () => { if (i === 3) end(first); else { i++; show(); } }; $('guideSkip').onclick = () => end(false);
     box.onkeydown = e => { if (e.key === 'Escape') end(false); if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === next ? $('guideSkip') : next).focus(); } };
-    addEventListener('resize', place); box.hidden = false; show();
+    addEventListener('stagelayout', place); box.hidden = false; show();
   });
 }
 

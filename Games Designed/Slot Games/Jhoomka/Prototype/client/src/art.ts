@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { Assets, Texture } from 'pixi.js';
+import { Assets, Rectangle, Texture } from 'pixi.js';
 import { loadSheetIndex, symbolPath } from './sheets.ts';
 import type { GameConfig } from '../../shared/types.ts';
 
@@ -26,6 +26,11 @@ export const PEOPLE = ['HER', 'FLO', 'CUR', 'FAT', 'MOT'];
 const COMMON = ['calm', 'glance', 'think', 'wink', 'happy', 'laugh', 'smug', 'yes', 'cool', 'grump', 'wow', 'sad', 'rest'] as const;
 export type Pose = (typeof COMMON)[number];
 export const tex: Record<string, Texture> = {};
+/** Cabinet, backdrop and lettering. Built by scripts/ui/build.py from the approved board. */
+const UI = ['cabinet', 'cabinet_tall', 'logo', 'backdrop_night', 'backdrop_party', 'capsule', 'coin', 'cassette', 'letters'];
+interface Letters { cell: number; size: number; chars: Record<string, [number, number, number]> }
+export let letters: Letters = { cell: 1, size: 1, chars: {} };
+
 
 function paint(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
   const el = document.createElement('canvas');
@@ -45,19 +50,29 @@ export async function loadArt(cfg: GameConfig, progress: (p: number) => void) {
   const jobs: { key: string; url: string }[] = [
     ...syms.map(s => ({ key: s, url: symbolPath(s, false) })),
     ...syms.map(s => ({ key: `${s}-blur`, url: symbolPath(s, true) })),
+    ...UI.map(k => ({ key: k, url: `/ui/${k}.webp` })),
   ];
+  const sheet = fetch('/ui/letters.json').then(r => r.json() as Promise<Letters>);
   let done = 0;
   await Promise.all(
     jobs.map(async ({ key, url }) => {
       try {
         tex[key] = await Assets.load<Texture>(url);
-      } catch {
+      } catch (e) {
+        if (UI.includes(key)) throw e;
         // Fallback to legacy art only if an approved asset fails to load
         tex[key] = await Assets.load<Texture>(`/art/${key}.webp`);
       }
       progress(++done / jobs.length);
     }),
   );
+
+  letters = await sheet;
+  for (const [ch, [x, y]] of Object.entries(letters.chars)) {
+    const c = letters.cell;
+    tex[`back:${ch}`] = new Texture({ source: tex.letters.source, frame: new Rectangle(x * c, y * c, c, c) });
+    tex[`front:${ch}`] = new Texture({ source: tex.letters.source, frame: new Rectangle(x * c, (y + 1) * c, c, c) });
+  }
 
   // Map character poses to their approved Bombay Pop master by default for visual consistency
   for (const p of PEOPLE) {
@@ -94,24 +109,6 @@ export async function loadArt(cfg: GameConfig, progress: (p: number) => void) {
     c.beginPath();
     c.ellipse(15, 15, 5, 9, 0.5, 0, 7);
     c.fill();
-  });
-  tex.coin = paint(72, 72, c => {
-    const disc = (r: number, f: string, y = 36) => { c.fillStyle = f; c.beginPath(); c.arc(36, y, r, 0, 7); c.fill(); };
-    disc(33, '#7a4300', 38);
-    disc(32, '#ffb81f', 35);
-    disc(25, '#d98500', 35);
-    disc(23, '#ffd351', 36);
-    c.fillStyle = '#b86a00';
-    c.font = '800 34px "Baloo 2"';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText('J', 36, 39);
-    c.strokeStyle = '#fff3b8';
-    c.lineWidth = 4;
-    c.lineCap = 'round';
-    c.beginPath();
-    c.arc(36, 35, 28, 3.5, 4.6);
-    c.stroke();
   });
   tex.shade = paint(8, 256, c => {
     const g = c.createLinearGradient(0, 0, 0, 256);
