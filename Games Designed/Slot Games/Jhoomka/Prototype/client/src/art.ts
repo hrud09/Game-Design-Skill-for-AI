@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { Assets, Texture } from 'pixi.js';
+import { loadSheetIndex } from './sheets.ts';
 import type { GameConfig } from '../../shared/types.ts';
 export const C = { purple: 0x3a1670, night: 0x1c0f45, gold: 0xffc933, deepGold: 0xc97b12, magenta: 0xe5177b, teal: 0x12b5b0, cream: 0xfff4dc, orange: 0xff8a2b };
 export const FONT = '"Baloo 2", system-ui, sans-serif';
@@ -15,6 +16,7 @@ export async function loadArt(cfg: GameConfig, progress: (p: number) => void) {
   const syms = [...cfg.paySymbols, 'WILD', 'SCAT'], names = [...syms, ...syms.map(s => s + '-blur'), ...PEOPLE.flatMap(p => COMMON.map(x => `${p}-${x}`))];
   let done = 0;
   await Promise.all(names.map(async n => { tex[n] = await Assets.load<Texture>(`/art/${n}.webp`); progress(++done / names.length); }));
+  await loadSheetIndex();
   tex.glow = paint(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#ffffff88'); g.addColorStop(1, '#fff0'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
   tex.spark = paint(64, 64, c => { c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = i % 2 ? 6 : 31; c.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } c.fill(); });
   tex.petal = paint(40, 40, c => { c.fillStyle = '#e8213c'; c.beginPath(); c.moveTo(20, 2); c.bezierCurveTo(42, 8, 38, 34, 20, 38); c.bezierCurveTo(2, 34, -2, 8, 20, 2); c.fill(); c.fillStyle = '#ff6b78'; c.beginPath(); c.ellipse(15, 15, 5, 9, 0.5, 0, 7); c.fill(); });

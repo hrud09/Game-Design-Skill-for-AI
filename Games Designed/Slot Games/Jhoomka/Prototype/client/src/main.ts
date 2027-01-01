@@ -90,7 +90,7 @@ async function bigWin(amount: number, who: string, others: string[]) {
 async function present(r: SpinResult, before: number, label: string, mult = 1) {
   if (!r.win) return;
   const x = r.win / bet, paysBet = x >= 1, who = star(r), all = [...new Set(r.wins.map(w => w.symbol).filter(s => PEOPLE.includes(s)))];
-  scene.highlight(r.wins, r.scatterWin > 0, r.grid, paysBet); scene.trace(r.wins, '', true);
+  scene.highlight(r.wins, r.scatterWin > 0, r.grid, paysBet, x); scene.trace(r.wins, '', true);
   if (!paysBet) { setWin(before + r.win, label); await wait(prefs.fast ? 200 : 450); return; } // less than the bet: no celebration
   scene.react(x >= 5 ? 'laugh' : 'happy', 3, who); (x >= 5 ? sfx.medium : sfx.small)();
   if (x >= 5 || Math.random() < 0.3) scene.say(pick(x >= 5 ? LINES.medium : LINES.small));

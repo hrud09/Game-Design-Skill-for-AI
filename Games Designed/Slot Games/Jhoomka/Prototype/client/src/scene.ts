@@ -6,6 +6,7 @@ import { Actor } from './actor.ts';
 import { C, FONT, loadArt, PEOPLE, still, tex, type Pose } from './art.ts';
 import { Fx } from './fx.ts';
 import { CH, CW, FIT, Reel } from './reel.ts';
+import { film, preload, ready } from './sheets.ts';
 import { sfx, sound } from './sound.ts';
 import { World } from './world.ts';
 
@@ -60,6 +61,7 @@ export class Scene {
     this.titleLogo = new WordArt('Jhoomka', 170, 26); this.titleBox.addChild(this.titleLogo, this.earring(300, 64, 0.5));
     this.cast = ['MOT', 'CUR', 'HER', 'FLO', 'FAT'].map((w, i) => new Actor(w, undefined, i * 0.25)); this.cast.forEach(a => { a.dance = 1.6; });
     this.cam.addChild(this.root); this.app.stage.addChild(this.world.view, this.cam, this.titleBox, this.castBox, this.fx.view); this.castBox.sortableChildren = true; this.castBox.addChild(...this.cast.map(a => a.view));
+    preload([...['A01', 'A04', 'A11', 'A05'].flatMap(c => PEOPLE.map(p => `${p}-${c}`)), 'SCAT-LAND', 'SCAT-TRIGGER', 'WILD-LAND', 'WILD-WIN']);
     this.root.visible = false; this.app.renderer.on('resize', () => this.layout()); this.layout();
     this.app.ticker.add(t => this.tick(Math.min(0.05, t.deltaMS / 1000)));
   }
@@ -147,10 +149,15 @@ export class Scene {
   settled() { this.bulbMode = 'idle'; }
   swing(v: number) { this.bells.forEach((b, i) => { b.v += v * (i ? -1 : 1); }); }
   landed(reel: number) { if (this.calm) return; this.swing(0.8 + reel * 0.25); gsap.killTweensOf(this.board.pivot); gsap.fromTo(this.board.pivot, { y: -5 }, { y: 0, duration: 0.3, ease: 'elastic.out(1.2,0.4)' }); for (const dx of [-34, 0, 34]) { const p = this.at(reel, 4, dx, 46); this.fx.burst(p.x, p.y, 2, 0xffd9a0, 110, 14); } }
+  private landings: { end: () => void; anim: gsap.core.Animation }[] = [];
   /** A special symbol lands. */
   ring(reel: number, row: number, wild = false) {
     const s = this.reels[reel].cell(row), k = FIT / 288, p = this.at(reel, row); if (this.calm) return; this.fx.burst(p.x, p.y, wild ? 12 : 22, wild ? 0xff7ab8 : 0xffd34d, wild ? 220 : 340);
     const wave = new Graphics().circle(0, 0, 50).stroke({ width: 9, color: wild ? C.magenta : C.gold }); wave.position.set((reel + 0.5) * CW, (row + 0.5) * CH); this.pops.addChild(wave); gsap.to(wave.scale, { x: 2.2, y: 2.2, duration: 0.5, ease: 'power2.out' }); gsap.to(wave, { alpha: 0, duration: 0.5, onComplete: () => wave.destroy() });
+    const id = wild ? 'WILD-LAND' : 'SCAT-LAND';
+    if (ready(id)) { // play the drawn landing on top, then hand back to the reel
+      const top = new Sprite(); top.position.set((reel + 0.5) * CW, (row + 0.5) * CH); this.pops.addChild(top); s.visible = false; const end = () => { if (!top.destroyed) top.destroy(); if (!s.destroyed) s.visible = true; }; this.landings.push({ end, anim: film(top, id, FIT, { then: end }) }); return;
+    }
     gsap.fromTo(s.scale, { x: k * 1.5, y: k * 1.5 }, { x: k, y: k, duration: 0.7, ease: 'elastic.out(1,0.35)' }); gsap.fromTo(s, { rotation: -0.5 }, { rotation: 0, duration: 1, ease: 'elastic.out(1.2,0.25)' });
   }
   /** Glow on a reel that could still complete three earrings. Only used when two have really landed. */
@@ -162,20 +169,27 @@ export class Scene {
   /* ---------- wins ---------- */
   private cellsOf(w: LineWin) { return this.cfg.paylines[w.line].slice(0, w.count).map((y, r) => [r, y - 1] as const); }
   /** Winners jump out of the reels and act. Everything else dims. */
-  highlight(wins: LineWin[], scatters: boolean, grid: string[][], party: boolean) {
+  highlight(wins: LineWin[], scatters: boolean, grid: string[][], party: boolean, size = 1) {
     this.clearWins(); const lit = new Set<string>(); for (const w of wins) for (const c of this.cellsOf(w)) lit.add(c.join()); if (scatters) grid.forEach((c, r) => c.forEach((s, y) => s === 'SCAT' && lit.add(`${r},${y}`)));
     if (party) this.bulbMode = 'win';
     grid.forEach((col, r) => col.forEach((sym, y) => {
       const s = this.reels[r].cell(y); s.alpha = 0.28; if (!lit.has(`${r},${y}`)) return; s.alpha = 0;
       const box = new Container(), body = new Sprite(tex[sym]), glow = new Sprite(tex.glow); body.anchor.set(0.5); body.scale.set(FIT / 288); glow.anchor.set(0.5); glow.scale.set(1.25); glow.blendMode = 'add'; glow.tint = 0xffb52e; glow.alpha = party ? 0.75 : 0;
       box.position.set((r + 0.5) * CW, (y + 0.5) * CH); box.addChild(glow, body); this.pops.addChild(box); this.winners.set(`${r},${y}`, { box, r, y, sym });
-      if (!this.calm) this.act(body, glow, sym, party, r * 0.06); else if (party && PEOPLE.includes(sym)) body.texture = tex[`${sym}-laugh`];
+      if (!this.calm) this.act(body, glow, sym, party, r * 0.06, size); else if (party && PEOPLE.includes(sym)) body.texture = tex[`${sym}-laugh`];
     }));
   }
-  private act(s: Sprite, glow: Sprite, sym: string, party: boolean, delay: number) {
+  private act(s: Sprite, glow: Sprite, sym: string, party: boolean, delay: number, size: number) {
     const k = FIT / 288, go = (a: gsap.core.Animation) => this.anims.push(a);
     if (!party) { go(gsap.to(s.scale, { x: k * 1.07, y: k * 1.07, duration: 0.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })); return; }
     go(gsap.fromTo(s.scale, { x: k * 0.7, y: k * 0.7 }, { x: k * 1.16, y: k * 1.16, duration: 0.5, delay, ease: 'back.out(3)' })); go(gsap.to(glow, { alpha: 0.35, duration: 0.45, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
+    // Drawn animation first. Bigger wins get bigger acting, then everyone holds the winning pose.
+    const code = PEOPLE.includes(sym) ? (size >= 250 ? 'A12' : size >= 15 ? 'A06' : size >= 5 ? 'A05' : 'A04') : sym === 'SCAT' ? 'TRIGGER' : 'WIN', id = `${sym}-${code}`;
+    if (ready(id)) {
+      const pose = `${sym}-A11`, big = PEOPLE.includes(sym) ? FIT * 1.15 : FIT * 1.08; if (PEOPLE.includes(sym)) ready(pose); still([s.scale]);
+      const again = (): void => { if (s.destroyed) return; go(ready(pose) ? film(s, pose, big) : film(s, id, big, { then: again })); };
+      go(film(s, id, big, { delay, then: again })); return;
+    }
     const loop = (v: gsap.TweenVars, duration: number) => go(gsap.to(s, { ...v, duration, delay: delay + 0.35, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
     if (PEOPLE.includes(sym)) {
       const P = ['laugh', 'happy', 'yes', 'laugh', 'wink']; let i = 0; const swap = () => { s.texture = tex[`${sym}-${P[i++ % P.length]}`]; s.scale.set((FIT * 1.2) / 320); }; go(gsap.timeline({ repeat: -1, delay: delay + 0.2 }).add(swap).to(s, { y: -11, duration: 0.15, ease: 'power2.out' }).to(s, { y: 0, duration: 0.18, ease: 'power2.in' }).to(s, { rotation: 0.09, duration: 0.14 }).to(s, { rotation: -0.09, duration: 0.2 }).to(s, { rotation: 0, duration: 0.14 }));
@@ -201,7 +215,7 @@ export class Scene {
     this.captionText.text = caption; const cw = this.captionText.width + 44; this.captionBack.clear().roundRect(-cw / 2, -22, cw, 44, 22).fill(C.gold).stroke({ color: C.night, width: 5 }); this.caption.visible = !!caption;
   }
   only(w: LineWin | null) { const lit = new Set(w ? this.cellsOf(w).map(c => c.join()) : []); for (const [key, v] of this.winners) { const on = w ? lit.has(key) : v.sym === 'SCAT'; v.box.visible = on; this.reels[v.r].cell(v.y).alpha = on ? 0 : 0.28; } }
-  clearWins() { this.anims.forEach(a => a.kill()); this.anims = []; for (const v of this.winners.values()) v.box.destroy({ children: true }); this.winners.clear(); this.lines.clear(); this.caption.visible = false; this.bulbMode = 'idle'; for (const r of this.reels) r.reset(); }
+  clearWins() { for (const l of this.landings) { l.anim.kill(); l.end(); } this.landings = []; this.anims.forEach(a => a.kill()); this.anims = []; for (const v of this.winners.values()) v.box.destroy({ children: true }); this.winners.clear(); this.lines.clear(); this.caption.visible = false; this.bulbMode = 'idle'; for (const r of this.reels) r.reset(); }
   coins(n: number, landed: () => void) { const b = document.getElementById('win')!.getBoundingClientRect(), from = [...this.winners.values()].map(v => this.at(v.r, v.y)); if (from.length) this.fx.collect(from, { x: b.left + b.width / 2, y: b.top + b.height / 2 }, n, landed); }
   petals(n: number) { this.fx.petals(this.app.screen.width, n); }
   fountain(n: number, kinds?: string[]) { const { width: W, height: H } = this.app.screen; for (const x of [0.18, 0.82]) this.fx.fountain(W * x, H + 10, n / 2, H, kinds); }

@@ -12,7 +12,12 @@
     "start": "tsx server/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "art": "tsx scripts/slice-art.ts"
+    "art": "tsx scripts/slice-art.ts",
+    "art:next": "tsx scripts/art/cli.ts next",
+    "art:check": "tsx scripts/art/cli.ts check",
+    "art:approve": "tsx scripts/art/cli.ts approve",
+    "art:redo": "tsx scripts/art/cli.ts redo",
+    "art:status": "tsx scripts/art/cli.ts status"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

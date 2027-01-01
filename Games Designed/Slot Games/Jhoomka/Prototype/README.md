@@ -23,6 +23,9 @@ To use your own databases: `docker compose up -d`, then copy `.env.example` to `
 - `scene.ts` is the PixiJS stage. `world.ts` draws the street (day and night), `actor.ts` animates characters, `reel.ts` the reels, `fx.ts` the particles, `sound.ts` the music and effects, `art.ts` loads pictures.
 - Buttons and dialogs are HTML so they work with a keyboard and screen reader.
 
+## New art, made with Codex
+`../Art/CODEX.md` tells Codex how to make every symbol and animation, one job at a time. `npm run art:status` shows progress and `../Art/review.html` shows every accepted picture moving. Accepted art goes to `client/public/anim/` and the game uses it after a reload. Anything not made yet keeps the current picture and motion. The job list is in `scripts/art/jobs.ts`.
+
 ## Not in the prototype
 Accounts, daily and timed gifts, purchases, autoplay, story meter, frame-by-frame character animation. Music and sounds are made in code as placeholders. Names (charmer, hero, father, mother, heroine) are placeholders too.
 `DEV_TOOLS=1` lets players force results and add coins. Never set it on a public server.
