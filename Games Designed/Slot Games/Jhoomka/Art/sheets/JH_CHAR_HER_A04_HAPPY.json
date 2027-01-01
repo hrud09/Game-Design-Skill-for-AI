@@ -1,0 +1,23 @@
+{
+ "asset_id": "HER-A04",
+ "character_id": "HER",
+ "animation_id": "A04",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 40.625,
+ "loop": false,
+ "pivot_x": 0.4744776648677664,
+ "pivot_y": 0.930158947032689,
+ "rest": {
+  "x": 0.048960720860609916,
+  "y": 0.07293572165099932,
+  "w": 0.8510338880143129,
+  "h": 0.8572232253816897
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

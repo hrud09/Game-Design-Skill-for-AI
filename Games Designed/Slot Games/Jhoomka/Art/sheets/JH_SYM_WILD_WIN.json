@@ -1,0 +1,23 @@
+{
+ "asset_id": "WILD-WIN",
+ "character_id": null,
+ "animation_id": "WIN",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 81.25,
+ "loop": true,
+ "pivot_x": 0.510264598540146,
+ "pivot_y": 0.9550638686131387,
+ "rest": {
+  "x": 0.062043795620437964,
+  "y": 0.22969890510948907,
+  "w": 0.8964416058394161,
+  "h": 0.7253649635036497
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

@@ -4,7 +4,9 @@ import { ROWS } from '../../shared/engine.ts';
 import type { ForceKind, FreeSpin, RoundView, SessionView, SpinResult } from '../../shared/types.ts';
 import { api, ApiError } from './api.ts';
 import { PEOPLE, type Pose } from './art.ts';
+import { openAnimationPreview } from './preview.ts';
 import { Scene } from './scene.ts';
+import { symbolPath } from './sheets.ts';
 import { sfx, sound } from './sound.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -179,8 +181,8 @@ function choose(): Promise<number> {
     S.config.free_spin_paths.forEach((p, i) => {
       const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', ['#0c8f8b', '#c2126a', '#b8570a'][i]);
       const who = ['CUR', 'FLO', 'FAT'][i];
-      b.innerHTML = `<img src="/art/${who}-calm.webp" alt=""><div class="tape"><div class="label">The ${NAMES[who]}’s mix</div><div class="window"><i></i><i></i></div></div><strong>${p.spins} spins</strong><span>every win ×${p.multiplier}</span><em>${['Steady', 'Lively', 'Wild'][i]}</em>`;
-      const face = b.querySelector('img')!; b.onmouseenter = b.onfocus = () => { face.src = `/art/${who}-${['happy', 'wink', 'laugh'][i]}.webp`; sfx.pop(); }; b.onmouseleave = b.onblur = () => { face.src = `/art/${who}-calm.webp`; };
+      b.innerHTML = `<img src="${symbolPath(who)}" alt=""><div class="tape"><div class="label">The ${NAMES[who]}’s mix</div><div class="window"><i></i><i></i></div></div><strong>${p.spins} spins</strong><span>every win ×${p.multiplier}</span><em>${['Steady', 'Lively', 'Wild'][i]}</em>`;
+      b.onmouseenter = b.onfocus = () => { sfx.pop(); };
       b.onclick = () => { sfx.stamp(); d.close(); ok(i); }; box.append(b);
     });
     d.oncancel = e => e.preventDefault(); d.showModal();
@@ -193,7 +195,7 @@ function tooPoor() {
 
 /* ---------- help ---------- */
 function paytable() {
-  const c = S.config, line = bet / c.paylines.length, img = (s: string) => `<img src="/art/${s}.webp" alt="${NAMES[s] ?? s}">`;
+  const c = S.config, line = bet / c.paylines.length, img = (s: string) => `<img src="${symbolPath(s)}" alt="${NAMES[s] ?? s}">`;
   const row = (s: string, v: [number, number][]) => `<div class="pay">${img(s)}<div>${v.map(([n, a]) => `<div>${n} × <b>${fmt(a)}</b></div>`).join('')}</div></div>`;
   $('paysBody').innerHTML = `<p>Choose a bet and spin. Three or more matching symbols in a row, starting from the left reel, win along any of the 25 lines. Prizes below are in coins for your current bet of ${fmt(bet)}.</p>
   <div class="pays">${c.paySymbols.map(s => row(s, c.paytable_x_line_bet[s].map((p, i) => [i + 3, p * line]))).join('')}</div>
@@ -222,7 +224,7 @@ function guide(first: boolean): Promise<boolean> {
   ];
   return new Promise(done => {
     let i = 0; const place = () => { const q = steps[i][2](); Object.assign(hole.style, { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px' }); hole.classList.toggle('round', i === 3); $('coach').classList.toggle('low', i < 2); };
-    const show = () => { const [face, text, , go] = steps[i]; $<HTMLImageElement>('coachFace').src = `/art/${face}.webp`; $('guideText').textContent = text; $('guideStep').textContent = `${i + 1} of ${steps.length}`; next.textContent = i < 3 ? 'Next' : first ? 'Spin' : 'Done'; place(); go(); next.focus(); if (!prefs.calm) $('coach').animate([{ translate: '0 26px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.5,.5,1)' }); };
+    const show = () => { const [face, text, , go] = steps[i]; const sym = face.split('-')[0]; $<HTMLImageElement>('coachFace').src = symbolPath(sym); $('guideText').textContent = text; $('guideStep').textContent = `${i + 1} of ${steps.length}`; next.textContent = i < 3 ? 'Next' : first ? 'Spin' : 'Done'; place(); go(); next.focus(); if (!prefs.calm) $('coach').animate([{ translate: '0 26px', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,1.5,.5,1)' }); };
     const end = (go: boolean) => { box.hidden = true; removeEventListener('resize', place); scene.clearWins(); scene.reels.forEach((r, k) => r.show(back[k])); prefs.guided = true; save(); setPhase('ready'); done(go); };
     next.onclick = () => { if (i === 3) end(first); else { i++; show(); } }; $('guideSkip').onclick = () => end(false);
     box.onkeydown = e => { if (e.key === 'Escape') end(false); if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === next ? $('guideSkip') : next).focus(); } };
@@ -248,8 +250,10 @@ function wire() {
   for (const [id, k] of [['optMusic', 'music'], ['optSound', 'sound'], ['optFast', 'fast'], ['optCalm', 'calm']] as const) { const i = $<HTMLInputElement>(id); i.checked = prefs[k]; i.onchange = () => { prefs[k] = i.checked; save(); applyPrefs(); }; }
   const test = $<HTMLDialogElement>('test'); $('openTest').hidden = !S.devTools; $('openTest').onclick = () => { stats(); test.showModal(); };
   for (const [id, k] of [['forceBonus', 'bonus'], ['forceBig', 'big']] as const) $(id).onclick = () => { force = k; test.close(); restUntil = 0; press(); };
+  $('openPreview').onclick = () => { test.close(); openAnimationPreview(); };
   $('replay').onclick = () => { $<HTMLDialogElement>('settings').close(); void guide(false); };
   $('addCoins').onclick = async () => { setBalance((await api.testCoins()).balance); setPhase(phase); };
+  if (new URLSearchParams(location.search).has('preview')) openAnimationPreview();
 }
 async function boot() {
   $('loading').hidden = false; $('retry').hidden = true; $('loadText').textContent = 'Loading Jhoomka';

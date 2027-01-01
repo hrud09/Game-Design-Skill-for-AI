@@ -1,0 +1,23 @@
+{
+ "asset_id": "CUR-A05",
+ "character_id": "CUR",
+ "animation_id": "A05",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 43.75,
+ "loop": false,
+ "pivot_x": 0.4937913907284769,
+ "pivot_y": 0.9314983443708609,
+ "rest": {
+  "x": 0.07781456953642389,
+  "y": 0.09333609271523184,
+  "w": 0.831953642384106,
+  "h": 0.8381622516556291
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

@@ -1,0 +1,23 @@
+{
+ "asset_id": "MOT-A04",
+ "character_id": "MOT",
+ "animation_id": "A04",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 40.625,
+ "loop": false,
+ "pivot_x": 0.49155213130049813,
+ "pivot_y": 0.9508102275488001,
+ "rest": {
+  "x": 0.0601315909580982,
+  "y": 0.07504268872640005,
+  "w": 0.8628410806847999,
+  "h": 0.8757675388224
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

@@ -1,0 +1,23 @@
+{
+ "asset_id": "HER-A06",
+ "character_id": "HER",
+ "animation_id": "A06",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 81.25,
+ "loop": false,
+ "pivot_x": 0.5376966783216783,
+ "pivot_y": 0.9572770979020979,
+ "rest": {
+  "x": 0.20170454545454547,
+  "y": 0.22956730769230768,
+  "w": 0.6719842657342657,
+  "h": 0.7277097902097902
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

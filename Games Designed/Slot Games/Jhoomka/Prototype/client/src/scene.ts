@@ -6,7 +6,7 @@ import { Actor } from './actor.ts';
 import { C, FONT, loadArt, PEOPLE, still, tex, type Pose } from './art.ts';
 import { Fx } from './fx.ts';
 import { CH, CW, FIT, Reel } from './reel.ts';
-import { film, preload, ready } from './sheets.ts';
+import { film, preload, ready, resolveAnimation } from './sheets.ts';
 import { sfx, sound } from './sound.ts';
 import { World } from './world.ts';
 
@@ -61,7 +61,7 @@ export class Scene {
     this.titleLogo = new WordArt('Jhoomka', 170, 26); this.titleBox.addChild(this.titleLogo, this.earring(300, 64, 0.5));
     this.cast = ['MOT', 'CUR', 'HER', 'FLO', 'FAT'].map((w, i) => new Actor(w, undefined, i * 0.25)); this.cast.forEach(a => { a.dance = 1.6; });
     this.cam.addChild(this.root); this.app.stage.addChild(this.world.view, this.cam, this.titleBox, this.castBox, this.fx.view); this.castBox.sortableChildren = true; this.castBox.addChild(...this.cast.map(a => a.view));
-    preload([...['A01', 'A04', 'A11', 'A05'].flatMap(c => PEOPLE.map(p => `${p}-${c}`)), 'SCAT-LAND', 'SCAT-TRIGGER', 'WILD-LAND', 'WILD-WIN']);
+    preload(['SCAT-LAND', 'SCAT-TRIGGER', 'WILD-LAND', 'WILD-WIN', ...['A04', 'A05', 'A11', 'A06', 'A01'].flatMap(c => PEOPLE.map(p => `${p}-${c}`))]);
     this.root.visible = false; this.app.renderer.on('resize', () => this.layout()); this.layout();
     this.app.ticker.add(t => this.tick(Math.min(0.05, t.deltaMS / 1000)));
   }
@@ -70,16 +70,24 @@ export class Scene {
 
   private buildBoard() {
     const f = new Graphics(), P = 24;
-    f.roundRect(-P - 12, -P - 4, BW + P * 2 + 24, BH + P * 2 + 22, 38).fill({ color: 0x0c0427, alpha: 0.5 });
-    f.roundRect(-P - 12, -P - 12, BW + P * 2 + 24, BH + P * 2 + 24, 36).fill(C.deepGold).roundRect(-P - 12, -P - 16, BW + P * 2 + 24, BH + P * 2 + 24, 36).fill(C.gold).roundRect(-P - 8, -P - 13, BW + P * 2 + 16, 12, 12).fill({ color: 0xffffff, alpha: 0.5 });
-    f.roundRect(-P, -P - 4, BW + P * 2, BH + P * 2, 27).fill(0xa30f58).roundRect(-P, -P - 4, BW + P * 2, BH + P * 2 - 5, 27).fill(C.magenta);
-    f.roundRect(-7, -7, BW + 14, BH + 14, 12).fill(C.deepGold).roundRect(-6, -7, BW + 12, BH + 11, 11).fill(C.gold).rect(0, 0, BW, BH).fill(C.night);
-    for (let r = 0; r < 6; r++) f.rect(r * CW + 2, 0, CW - 4, BH).fill(r % 2 ? 0x3a1f86 : 0x311877);
+    // Bombay Pop Premium B arcade cabinet: chrome outer shell, vibrant pink body, glowing yellow side pillars, deep navy reel window
+    f.roundRect(-P - 14, -P - 4, BW + P * 2 + 28, BH + P * 2 + 24, 40).fill({ color: 0x04061e, alpha: 0.65 });
+    f.roundRect(-P - 14, -P - 14, BW + P * 2 + 28, BH + P * 2 + 28, 38).fill(0x526499).roundRect(-P - 12, -P - 16, BW + P * 2 + 24, BH + P * 2 + 24, 36).fill(C.chrome);
+    f.roundRect(-P - 6, -P - 10, BW + P * 2 + 12, BH + P * 2 + 12, 31).fill(0xa30f58).roundRect(-P - 6, -P - 10, BW + P * 2 + 12, BH + P * 2 + 7, 31).fill(C.magenta);
+    f.roundRect(-P - 2, -P - 8, BW + P * 2 + 4, 10, 10).fill({ color: 0xff9ad0, alpha: 0.55 });
+    // Glowing neon yellow side pillars with chrome end caps
+    for (const px of [-P - 10, BW + P - 4]) {
+      f.roundRect(px, 28, 14, BH - 56, 7).fill(C.gold).roundRect(px + 3, 32, 4, BH - 64, 3).fill(0xfff7b8);
+      for (const cy of [12, BH - 28]) f.roundRect(px - 2, cy, 18, 16, 5).fill(C.chrome).rect(px - 2, cy + 5, 18, 3).fill(0x6376b0).rect(px - 2, cy + 10, 18, 3).fill(0x6376b0);
+    }
+    // Inner gold/cyan bezel & deep navy reel background
+    f.roundRect(-8, -8, BW + 16, BH + 16, 14).fill(C.deepGold).roundRect(-6, -7, BW + 12, BH + 12, 12).fill(C.gold).rect(0, 0, BW, BH).fill(C.navy);
+    for (let r = 0; r < 6; r++) f.rect(r * CW + 2, 0, CW - 4, BH).fill(r % 2 ? C.navyStripe : C.navyMid);
     this.board.addChild(f, this.lines);
     this.heat.texture = tex.column; this.heat.width = CW; this.heat.height = BH; this.heat.tint = C.gold; this.heat.blendMode = 'add'; this.heat.visible = false; this.board.addChild(this.heat);
     for (let r = 0; r < 6; r++) { const reel = new Reel(this.cfg.strips_base[r]); reel.view.x = r * CW; this.reels.push(reel); this.board.addChild(reel.view); }
     const shade = new Sprite(tex.shade); shade.width = BW; shade.height = BH; this.board.addChild(shade);
-    const bars = new Graphics(); for (let r = 1; r < 6; r++) bars.rect(r * CW - 2, 0, 4, BH).fill(C.deepGold).rect(r * CW - 2, 0, 1.5, BH).fill(0xffe08a); this.board.addChild(bars);
+    const bars = new Graphics(); for (let r = 1; r < 6; r++) bars.rect(r * CW - 2, 0, 4, BH).fill(0x2a357a).rect(r * CW - 1, 0, 1.5, BH).fill(0x78a4ff); this.board.addChild(bars);
     const spots: [number, number][] = [], e = P - 9;
     for (let i = 0; i <= 24; i++) spots.push([(BW / 24) * i, -e - 1]); for (let i = 1; i < 19; i++) spots.push([BW + e, (BH / 19) * i]); for (let i = 24; i >= 0; i--) spots.push([(BW / 24) * i, BH + e - 3]); for (let i = 18; i > 0; i--) spots.push([-e, (BH / 19) * i]);
     spots.forEach(([x, y], i) => { const glow = new Sprite(tex.glow), core = new Graphics().circle(0, 0, 6).fill(0xffffff); glow.anchor.set(0.5); glow.blendMode = 'add'; glow.tint = 0xffc24d; for (const g of [new Graphics().circle(0, 1.5, 7).fill(0x7d0a43), glow, core]) { g.position.set(x, y); this.board.addChild(g); } this.bulbs.push({ glow, core, i }); });
@@ -92,12 +100,12 @@ export class Scene {
     const tall = (this.tall = W < H * 1.02), w = tall ? 744 : 1090, room = H - top - hud - gap, h = tall ? Math.min(1060, Math.max(900, (room / (W - 8)) * w)) : 592, s = Math.min((W - 8) / w, room / h);
     this.world.resize(W, H, hud); this.base = { s, x: (W - w * s) / 2, y: top + Math.max(0, (room - h * s) / 2) };
     this.root.scale.set(s); this.root.position.set(this.base.x, this.base.y); this.cam.pivot.set(W / 2, H / 2); this.cam.position.set(W / 2, H / 2); this.cam.scale.set(1);
-    if (tall) { const by = h - 560; this.board.position.set(36, by); this.logoBox.position.set(W > 0 ? 360 : 0, 76); this.logoBox.scale.set(1.35); this.host.view.position.set(575, by - 34); this.host.view.scale.set(Math.min(0.95, (by - 150) / 320)); this.badge.position.set(215, by - 96); }
-    else { this.board.position.set(376, 42); this.logoBox.position.set(150, 64); this.logoBox.scale.set(0.84); this.host.view.position.set(166, (H - hud - this.base.y) / s + 5); this.host.view.scale.set(0.98); this.badge.position.set(166, 186); }
+    if (tall) { const by = h - 560; this.board.position.set(36, by); this.logoBox.position.set(W > 0 ? 360 : 0, 76); this.logoBox.scale.set(1.35); this.host.view.position.set(575, by - 34); this.host.view.scale.set(Math.min(0.95, (by - 150) / 320)); this.host.flip = 1; this.badge.position.set(215, by - 96); }
+    else { this.board.position.set(376, 42); this.logoBox.position.set(150, 64); this.logoBox.scale.set(0.84); this.host.view.position.set(166, (H - hud - this.base.y) / s + 5); this.host.view.scale.set(0.98); this.host.flip = -1; this.badge.position.set(166, 186); }
     this.cameoRoom = !tall && this.base.x > 55; this.cameo.view.position.set(376 + BW - 40, 330); this.cameo.view.scale.set(0.8);
-    const k = Math.min(W / 760, H / 620, 1.35); this.titleBox.position.set(W / 2, tall ? H * 0.2 : H * 0.25); this.titleBox.scale.set(k);
-    // Wide screens: one line. Tall screens: a family photo in three rows, standing above the Play button.
-    const aw = tall ? Math.min(W * 0.52, H * 0.27) : Math.min(W / 3.9, H * 0.36, 330);
+    const k = Math.min(W / 760, H / 620, 1.35); this.titleBox.position.set(W / 2, tall ? H * 0.2 : H * 0.19); this.titleBox.scale.set(k);
+    // Wide screens: one line below the Play button band. Tall screens: a family photo in three rows, standing above the Play button.
+    const aw = tall ? Math.min(W * 0.52, H * 0.27) : Math.min(W / 4.2, H * 0.31, 290);
     this.cast.forEach((a, i) => { const d = Math.abs(i - 2); a.view.zIndex = 5 - d; if (tall) { a.view.position.set(W / 2 + (i - 2) * aw * (d === 2 ? 0.27 : 0.5), H - 128 - [0, 0.3, 0.86][d] * aw); a.view.scale.set((aw / 320) * [1.1, 1, 0.9][d]); } else { a.view.position.set(W / 2 + (i - 2) * Math.min(W / 5.1, aw * 0.84), H); a.view.scale.set((aw / 320) * [1.22, 1.05, 0.95][d]); } });
     this.hung[0].visible = !tall;
     for (const c of this.shows) c();
@@ -176,23 +184,29 @@ export class Scene {
       const s = this.reels[r].cell(y); s.alpha = 0.28; if (!lit.has(`${r},${y}`)) return; s.alpha = 0;
       const box = new Container(), body = new Sprite(tex[sym]), glow = new Sprite(tex.glow); body.anchor.set(0.5); body.scale.set(FIT / 288); glow.anchor.set(0.5); glow.scale.set(1.25); glow.blendMode = 'add'; glow.tint = 0xffb52e; glow.alpha = party ? 0.75 : 0;
       box.position.set((r + 0.5) * CW, (y + 0.5) * CH); box.addChild(glow, body); this.pops.addChild(box); this.winners.set(`${r},${y}`, { box, r, y, sym });
-      if (!this.calm) this.act(body, glow, sym, party, r * 0.06, size); else if (party && PEOPLE.includes(sym)) body.texture = tex[`${sym}-laugh`];
+      if (!this.calm) this.act(body, glow, sym, party, r * 0.06, size);
     }));
   }
   private act(s: Sprite, glow: Sprite, sym: string, party: boolean, delay: number, size: number) {
     const k = FIT / 288, go = (a: gsap.core.Animation) => this.anims.push(a);
     if (!party) { go(gsap.to(s.scale, { x: k * 1.07, y: k * 1.07, duration: 0.4, yoyo: true, repeat: -1, ease: 'sine.inOut' })); return; }
     go(gsap.fromTo(s.scale, { x: k * 0.7, y: k * 0.7 }, { x: k * 1.16, y: k * 1.16, duration: 0.5, delay, ease: 'back.out(3)' })); go(gsap.to(glow, { alpha: 0.35, duration: 0.45, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
-    // Drawn animation first. Bigger wins get bigger acting, then everyone holds the winning pose.
-    const code = PEOPLE.includes(sym) ? (size >= 250 ? 'A12' : size >= 15 ? 'A06' : size >= 5 ? 'A05' : 'A04') : sym === 'SCAT' ? 'TRIGGER' : 'WIN', id = `${sym}-${code}`;
-    if (ready(id)) {
-      const pose = `${sym}-A11`, big = PEOPLE.includes(sym) ? FIT * 1.15 : FIT * 1.08; if (PEOPLE.includes(sym)) ready(pose); still([s.scale]);
-      const again = (): void => { if (s.destroyed) return; go(ready(pose) ? film(s, pose, big) : film(s, id, big, { then: again })); };
+    // Registry-driven animation resolution with automatic fallback chain.
+    const preferred = PEOPLE.includes(sym)
+      ? (size >= 250 ? ['A12', 'A06', 'A05', 'A04', 'A11'] : size >= 15 ? ['A06', 'A05', 'A04', 'A11'] : size >= 5 ? ['A05', 'A04', 'A11'] : ['A04', 'A11'])
+      : sym === 'SCAT' ? ['TRIGGER', 'LAND'] : sym === 'WILD' ? ['WIN', 'LAND'] : ['WIN'];
+    const id = resolveAnimation(sym, preferred);
+    if (id && ready(id)) {
+      const poseId = PEOPLE.includes(sym) ? resolveAnimation(sym, ['A11', 'A04']) : null;
+      const big = PEOPLE.includes(sym) ? FIT * 1.15 : FIT * 1.08;
+      if (poseId) ready(poseId);
+      still([s.scale]);
+      const again = (): void => { if (s.destroyed) return; go(poseId && ready(poseId) ? film(s, poseId, big) : film(s, id, big, { then: again })); };
       go(film(s, id, big, { delay, then: again })); return;
     }
     const loop = (v: gsap.TweenVars, duration: number) => go(gsap.to(s, { ...v, duration, delay: delay + 0.35, yoyo: true, repeat: -1, ease: 'sine.inOut' }));
     if (PEOPLE.includes(sym)) {
-      const P = ['laugh', 'happy', 'yes', 'laugh', 'wink']; let i = 0; const swap = () => { s.texture = tex[`${sym}-${P[i++ % P.length]}`]; s.scale.set((FIT * 1.2) / 320); }; go(gsap.timeline({ repeat: -1, delay: delay + 0.2 }).add(swap).to(s, { y: -11, duration: 0.15, ease: 'power2.out' }).to(s, { y: 0, duration: 0.18, ease: 'power2.in' }).to(s, { rotation: 0.09, duration: 0.14 }).to(s, { rotation: -0.09, duration: 0.2 }).to(s, { rotation: 0, duration: 0.14 }));
+      go(gsap.timeline({ repeat: -1, delay: delay + 0.2 }).to(s, { y: -11, duration: 0.15, ease: 'power2.out' }).to(s, { y: 0, duration: 0.18, ease: 'power2.in' }).to(s, { rotation: 0.09, duration: 0.14 }).to(s, { rotation: -0.09, duration: 0.2 }).to(s, { rotation: 0, duration: 0.14 }));
     } else if (sym === 'PHO') go(gsap.timeline({ repeat: -1, delay: delay + 0.3, repeatDelay: 0.35 }).fromTo(s, { rotation: -0.16 }, { rotation: 0.16, duration: 0.05, yoyo: true, repeat: 9 }).to(s, { rotation: 0, duration: 0.05 }));
     else if (sym === 'CAR') go(gsap.timeline({ repeat: -1, delay: delay + 0.3 }).to(s, { x: -7, rotation: -0.07, duration: 0.18 }).to(s, { x: 9, rotation: 0.05, duration: 0.14, ease: 'power3.in' }).to(s, { x: 0, rotation: 0, duration: 0.4, ease: 'elastic.out(1,0.4)' }));
     else if (sym === 'CAS') loop({ rotation: 0.35 }, 0.29);

@@ -1,4 +1,193 @@
 {
- "approved": [],
- "jobs": {}
+ "approved": [
+  1,
+  2
+ ],
+ "jobs": {
+  "FAT-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 2
+  },
+  "HER-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 2
+  },
+  "FLO-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "CUR-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "MOT-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "SCAT-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "WILD-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "CAR-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "PHO-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "CAS-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "ROS-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "A-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "K-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "Q-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "J-STATIC": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "FAT-A01": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "FAT-A06": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "SCAT-LAND": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "SCAT-TRIGGER": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "WILD-LAND": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "WILD-WIN": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "FAT-A04": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "HER-A04": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "FLO-A04": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "CUR-A04": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "MOT-A04": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "FAT-A11": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "HER-A11": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "FLO-A11": {
+   "status": "done",
+   "tries": 0,
+   "version": 3
+  },
+  "CUR-A11": {
+   "status": "done",
+   "tries": 0,
+   "version": 2
+  },
+  "MOT-A11": {
+   "status": "done",
+   "tries": 0,
+   "version": 2
+  },
+  "FAT-A05": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "HER-A05": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "FLO-A05": {
+   "status": "done",
+   "tries": 0,
+   "version": 2
+  },
+  "CUR-A05": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "MOT-A05": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  },
+  "HER-A06": {
+   "status": "done",
+   "tries": 0,
+   "version": 1
+  }
+ }
 }

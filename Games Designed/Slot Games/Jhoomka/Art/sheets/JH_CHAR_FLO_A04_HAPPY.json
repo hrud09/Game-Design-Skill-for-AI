@@ -1,0 +1,23 @@
+{
+ "asset_id": "FLO-A04",
+ "character_id": "FLO",
+ "animation_id": "A04",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 40.625,
+ "loop": false,
+ "pivot_x": 0.5129016102353768,
+ "pivot_y": 0.96875,
+ "rest": {
+  "x": 0.11158582076169268,
+  "y": 0.05098684210526316,
+  "w": 0.8026315789473684,
+  "h": 0.9177631578947368
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

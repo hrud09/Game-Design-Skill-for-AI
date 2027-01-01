@@ -1,0 +1,23 @@
+{
+ "asset_id": "FLO-A11",
+ "character_id": "FLO",
+ "animation_id": "A11",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 100,
+ "loop": true,
+ "pivot_x": 0.5101862951901404,
+ "pivot_y": 0.96875,
+ "rest": {
+  "x": 0.10493231112639528,
+  "y": 0.06113047808764943,
+  "w": 0.81050796812749,
+  "h": 0.9076195219123506
+ },
+ "alpha_mode": "straight",
+ "version": 3
+}

@@ -1,0 +1,23 @@
+{
+ "asset_id": "CUR-A11",
+ "character_id": "CUR",
+ "animation_id": "A11",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 100,
+ "loop": true,
+ "pivot_x": 0.5139851107991232,
+ "pivot_y": 0.9673473169653278,
+ "rest": {
+  "x": 0.0592202215982465,
+  "y": 0.050627579841030876,
+  "w": 0.9095297784017534,
+  "h": 0.916719737124297
+ },
+ "alpha_mode": "straight",
+ "version": 2
+}

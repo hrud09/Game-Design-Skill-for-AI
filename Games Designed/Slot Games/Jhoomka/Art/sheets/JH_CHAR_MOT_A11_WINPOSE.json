@@ -1,0 +1,23 @@
+{
+ "asset_id": "MOT-A11",
+ "character_id": "MOT",
+ "animation_id": "A11",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 100,
+ "loop": true,
+ "pivot_x": 0.45904320075893706,
+ "pivot_y": 0.9429064789885861,
+ "rest": {
+  "x": 0.03670023686624958,
+  "y": 0.10771140432439513,
+  "w": 0.844685927785375,
+  "h": 0.8351950746641911
+ },
+ "alpha_mode": "straight",
+ "version": 2
+}

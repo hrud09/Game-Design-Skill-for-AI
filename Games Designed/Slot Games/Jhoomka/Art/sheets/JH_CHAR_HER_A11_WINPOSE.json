@@ -1,0 +1,23 @@
+{
+ "asset_id": "HER-A11",
+ "character_id": "HER",
+ "animation_id": "A11",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 100,
+ "loop": true,
+ "pivot_x": 0.453617787657708,
+ "pivot_y": 0.9268451847000159,
+ "rest": {
+  "x": 0.03125,
+  "y": 0.0940493348307542,
+  "w": 0.844735575315416,
+  "h": 0.8327958498692617
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

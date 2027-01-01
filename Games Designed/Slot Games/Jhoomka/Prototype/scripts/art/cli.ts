@@ -2,6 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { boardPalette } from './board.ts';
 import sharp from 'sharp';
 import { JOBS, type Job } from './jobs.ts';
 import { cutBackground, inspectSheet, inspectStatic, pack, palette, preview, read, tidy, toSharp, type Report } from './sheet.ts';
@@ -31,7 +32,7 @@ async function check(id: string, file: string) {
   const e: Entry = (S.jobs[id] ??= { status: 'failed', tries: 0, version: 0 }); if (e.status === 'done') throw new Error(`${id} is already done. To replace it: npm run art:redo -- ${id} "reason"`);
   await refs(); const m = JOBS.find(x => x.sym === j.sym && x.kind === 'static')!, masterFile = join(ROOT, m.file), img = await read(file);
   const base = await read(j.kind === 'sheet' && existsSync(masterFile) ? masterFile : join(ART, 'refs', j.sym + '.png')); if (j.kind === 'sheet') cutBackground(base);
-  const r: Report = j.kind === 'sheet' ? await inspectSheet(img, j, palette(base)) : await inspectStatic(img, palette(base), j.sym);
+  const r: Report = j.kind === 'sheet' ? await inspectSheet(img, j, palette(base)) : await inspectStatic(img, await boardPalette(abs('Art/Bombay_Pop_B.png'), j.sym) ?? palette(base), j.sym);
   for (const n of r.notes) console.log('Note: ' + n); console.log('Measured: ' + Object.entries(r.numbers).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(', '));
   if (r.problems.length) {
     e.tries++; e.status = 'failed'; e.problems = r.problems; const keep = join(ART, 'rejected', `${id}_try${Date.now()}.png`); mkdirSync(dirname(keep), { recursive: true }); copyFileSync(file, keep); save();

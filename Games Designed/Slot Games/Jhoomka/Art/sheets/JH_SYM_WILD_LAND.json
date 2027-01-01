@@ -1,0 +1,23 @@
+{
+ "asset_id": "WILD-LAND",
+ "character_id": null,
+ "animation_id": "LAND",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 37.5,
+ "loop": false,
+ "pivot_x": 0.5112757731958762,
+ "pivot_y": 0.9188144329896907,
+ "rest": {
+  "x": 0.08279639175257733,
+  "y": 0.15850515463917525,
+  "w": 0.8569587628865979,
+  "h": 0.7603092783505154
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}

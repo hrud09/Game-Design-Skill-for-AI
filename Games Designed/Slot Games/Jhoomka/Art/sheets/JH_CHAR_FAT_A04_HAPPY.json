@@ -1,0 +1,23 @@
+{
+ "asset_id": "FAT-A04",
+ "character_id": "FAT",
+ "animation_id": "A04",
+ "frame_count": 16,
+ "columns": 4,
+ "rows": 4,
+ "frame_width": 256,
+ "frame_height": 256,
+ "frame_order": "row-major, zero-based",
+ "frame_duration_ms": 40.625,
+ "loop": false,
+ "pivot_x": 0.5019326821915981,
+ "pivot_y": 0.9355943436343086,
+ "rest": {
+  "x": 0.04638745258930592,
+  "y": 0.0710559516883526,
+  "w": 0.9110904592045844,
+  "h": 0.864538391945956
+ },
+ "alpha_mode": "straight",
+ "version": 1
+}
